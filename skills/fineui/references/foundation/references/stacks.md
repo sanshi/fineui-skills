@@ -6,7 +6,7 @@ FineUI 有 **4 部署栈**（F.js / Pro / Core / Java），其中 **Core 含 3 �
 
 | 部署栈 | 开发模式 | 技术栈 | 前台写法 | 后台/数据模型 |
 |--------|---------|--------|---------|--------------|
-| **F.js** | —（纯 JS） | JavaScript + jQuery | `F.create({ type:'Xxx', ... })` | 纯前端 |
+| **F.js** | —（纯 JS） | JavaScript，jQuery 可选 | `F.create({ type:'Xxx', ... })` | 纯前端 |
 | **Pro** | WebForms | .NET Framework | `<f:Xxx runat="server">` | `Page_Load`/`IsPostBack` + designer |
 | **Core** | **MVC**（经典 MVC） | ASP.NET Core | **Fluent API** `Html.F().Xxx()...` | Controller + `ViewBag` |
 | **Core** | **RazorForms**（Core 推荐） | ASP.NET Core | **TagHelper** `<f:Xxx>`（PascalCase） | 三件套 + `Page_Init`/`Page_Load`/`IsPostBack` |

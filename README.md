@@ -20,7 +20,7 @@ FineUI 有 **4 部署栈**，其中 **Core 含 3 种开发模式**。技能为�
 
 | 部署栈 | 开发模式 | 前台写法 |
 |--------|---------|---------|
-| **F.js** | —（纯 JavaScript / jQuery） | `F.create({ type: 'Grid', ... })` |
+| **F.js** | —（纯 JavaScript，jQuery 可选） | `F.create({ type: 'Grid', ... })` |
 | **Pro** | WebForms | `<f:Grid runat="server">` + 后置代码 |
 | **Core** | **MVC** | `Html.F().Grid()...`（**Fluent API**） |
 | **Core** | **RazorForms**（Core 推荐） | `<f:Grid>` **TagHelper**（数据在后台 `Page_Load` 绑定） |

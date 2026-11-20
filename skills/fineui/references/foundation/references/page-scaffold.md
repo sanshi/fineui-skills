@@ -42,7 +42,7 @@ v16.1.1 起，仅为了保留本页 Url.Handler/OnPost/Parameter 不必添加该
 
 ## 1) F.js —— 纯前端
 
-引 `FineUI.css` + `FineUI.js`，占位 `<div>`，`F.ready` 内 `F.create`。
+默认引 `FineUI.css` + `FineUI_nojq.js`，占位 `<div>`，`F.ready` 内 `F.create`。
 
 ```html
 <!DOCTYPE html>
@@ -54,7 +54,7 @@ v16.1.1 起，仅为了保留本页 Url.Handler/OnPost/Parameter 不必添加该
 <body>
     <div id="wrap1"></div>
 
-    <script src="FineUI.js"></script>
+    <script src="FineUI_nojq.js"></script>
     <script>
         F.init({ theme: 'pure_black', locale: 'zh_CN' });   // 可选：主题/语言
         F.ready(function () {
@@ -267,7 +267,7 @@ public class HelloPage extends FineUIPageBase {
 }
 ```
 
-**共享母版**（PageManager 相当物在此）`templates/shared/layout.html`：唯一写 `html/head/body` 骨架的地方，`<f:styles>` 在 head 输出 CSS、`<f:scripts>` 在 body 末输出 `FineUI.js`、语言包与 `FineUIPageConfig` 非执行 JSON 数据块，由外部运行时读取配置并启动页面：
+**共享母版**（PageManager 相当物在此）`templates/shared/layout.html`：唯一写 `html/head/body` 骨架的地方，`<f:styles>` 在 head 输出 CSS、`<f:scripts>` 在 body 末输出 `FineUI_nojq.js`、语言包与 `FineUIPageConfig` 非执行 JSON 数据块，由外部运行时读取配置并启动页面：
 
 ```html
 <!DOCTYPE html>
