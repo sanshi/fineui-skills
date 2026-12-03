@@ -105,7 +105,7 @@ F.create({ type: 'Panel', renderTo: document.body, isViewPort: true, layout: 're
 </f:region-panel>
 ```
 
-> `<f:region-panel>` + `<f:regions>` + `<f:region>` 是 Java 侧的语义化写法（`<f:region>` 就是一个定位到某区域的面板，接受 `region-position`/`region-split`/`width`/`height`/`layout`/`box-config-align` 等），近期已接线（见 `grid-other/two-grid`、`accordion/tree` 示例）；仍可用传统 `<f:panel layout="Region">` + 子 `<f:panel region-position=...>`，两者等价。
+> `<f:region-panel>` + `<f:regions>` + `<f:region>` 是 Java 侧的语义化写法（`<f:region>` 就是一个定位到某区域的面板，接受 `region-position`/`region-split`/`width`/`height`/`layout`/`box-config-align` 等），近期已接线（见 `grid-other/master-detail-grids`、`accordion/tree` 示例）；仍可用传统 `<f:panel layout="Region">` + 子 `<f:panel region-position=...>`，两者等价。
 
 ---
 

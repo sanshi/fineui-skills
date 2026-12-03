@@ -65,4 +65,4 @@ Core MVC/RazorPages 用各自的事件地址和事件参数入口接线，不使
 
 图表跟随容器尺寸调整。隐藏页签首次显示后才初始化，页面删除控件时释放图表实例；容器必须有可用的高度。后台传入空数据源并绑定会清空图表。Java 数据源为 `Iterable<?>`，Pro/Core 支持数据表或可枚举对象。
 
-[渠道明细](https://fineui.com/core/demo/#/Chart/Pie/ChannelDetails) · [区域钻取](https://fineui.com/core/demo/#/Chart/Bar/DrillDown) · [Java 图表联动](https://fineui.com/java/demo/#/chart/pie/channel-details) · [Pro 图表联动](https://fineui.com/pro/demo/#/chart/pie/channel_details.aspx)
+[渠道明细](https://fineui.com/core/demo/#/Chart/Pie/GridLink) · [区域钻取](https://fineui.com/core/demo/#/Chart/Bar/DrillDown) · [Java 图表联动](https://fineui.com/java/demo/#/chart/pie/grid-link) · [Pro 图表联动](https://fineui.com/pro/demo/#/chart/pie/grid_link.aspx)
