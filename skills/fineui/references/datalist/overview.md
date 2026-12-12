@@ -1,6 +1,6 @@
 # FineUI DataList 数据列表技能
 
-从 **16.1.1** 起，FineUI.Pro、FineUI.Core 三种开发模式和 FineUI.Java 的社区版均可使用完整 DataList；旧社区版需要先升级配套 DLL/JAR 与客户端资源。普通示例位于“导航 → 数据列表（DataList）”。全部移动支持及原移动示例仍属于企业版，使用 DataList 不会自动开放移动布局、工具栏或动画。纯 JavaScript 产品不区分社区版和企业版。
+从 **16.1.1** 起，FineUI.Pro、FineUI.Core 三种开发模式和 FineUI.Java 的社区版均可使用完整 DataList；旧社区版需要先升级配套 DLL/JAR 与客户端资源。普通示例位于“导航与列表 → 数据列表（DataList）”。全部移动支持及原移动示例仍属于企业版，使用 DataList 不会自动开放移动布局、工具栏或动画。纯 JavaScript 产品不区分社区版和企业版。
 
 ## 何时使用（When to Use）
 
@@ -14,7 +14,7 @@ DataList 与 Grid 都显示集合数据，但用途不同：需要列、排序�
 ## 开始前（Before You Start）
 
 1. 先从项目结构判断写法：F.js / Pro / Core-MVC / Core-RazorForms / Core-RazorPages / FineUI.Java，不混用属性名称。
-2. 明确列表项是普通文本还是可信 HTML。普通文本默认编码；图文模板只有在内容经过编码或来自可信常量时才能使用 RawHtml。
+2. 明确列表项是普通文本还是可信 HTML。普通文本默认编码。v16.3.0 起可将原名保留在 `Text`，通过 `Display` 或 `ItemRendererFunction` 生成图文内容。
 3. 需要选择时同时设置 `EnableSelect`；多选再设置 `EnableMultiSelect`，并为每项提供稳定的 Value。
 
 ## 各写法速览（静态列表）
@@ -63,8 +63,8 @@ F.create({
 
 | 文件 | 何时读 |
 |------|--------|
-| [references/items-data.md](references/items-data.md) | 静态项、服务端绑定、普通文本与 RawHtml 图文项、加载更多 |
-| [references/selection-navigation.md](references/selection-navigation.md) | 单选/多选、读取选中值、普通点击累积选择、分组与导航项 |
+| [references/items-data.md](references/items-data.md) | 静态项、服务端绑定、Display、Attributes、ItemRendererFunction 和旧 RawHtml 图文项、加载更多 |
+| [references/selection-navigation.md](references/selection-navigation.md) | 展示列表 itemclick、单选/多选、读取选中值、普通点击累积选择、分组与导航项 |
 
 ## 相关分类（Related Skills）
 
@@ -76,7 +76,7 @@ F.create({
 
 1. **属性名随写法变化**：F.js 用 `selectable` / `multiSelect` / `selectedItems`；C# 用 `EnableSelect` / `EnableMultiSelect` / `SelectedValueArray`；Java 标签用 `enable-select` / `enable-multi-select` / `selected-value-array`。
 2. **选择必须有稳定 Value**：可选项设置 `Value`；服务端数据绑定设置 `DataValueField`。不要用显示文本充当业务标识。
-3. **普通文本默认编码**：声明项使用 `Text`；图文 HTML 使用 `TextRawHtml` / `_TextRawHtml` / `RawHtml`，其中的动态数据必须先编码。
+3. **普通文本默认编码**：声明项使用 `Text`；图文内容优先使用 `Display` 或渲染函数，插入的动态数据必须先编码。
 4. **重新绑定与追加不同**：替换整表时清空并重新绑定；“加载更多”使用 `AppendData` / `appendData`，不要每次重建已有列表。
 5. **DataList 不是 Grid**：不要生成 Columns、分页器、单元格编辑或 Grid 的选择 API。
 6. **只使用公开控件与 API**：不从源码类名猜测用户控件；把握不准时核对三栈源码和官方示例。
@@ -85,4 +85,4 @@ F.create({
 ## 官方资源（Official Resources）
 
 - 在线 API：JS https://fineui.com/js/api/ · Pro https://fineui.com/pro/api/ · Core https://fineui.com/core/api/
-- FineUI.Java 的标签属性按 Core 语义转 kebab-case；运行时客户端 API 与 F.js 一致。
+- FineUI.Java 的标签与属性按同版 Java 示例核对，客户端列表事件见 F.js。

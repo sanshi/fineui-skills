@@ -56,7 +56,7 @@ F.create({ type: 'Panel', isFluid: true, id: 'Panel1', renderTo: '#wrap', title:
 </f:panel>
 ```
 
-> 客户端 F.js 运行时四栈完全相同（`F.ui.Panel1.xxx()`、监听器 JS 一字不差），Java 只是模板语法/大小写与页面类语言不同。详见 `基础` 的 stacks.md。
+> 四栈共用客户端面板功能。控件 ID、模板写法和事件回发按[实际模式](../foundation/references/stacks.md)处理。
 
 ## 参考文档（Documentation Reference Files）
 
@@ -82,9 +82,9 @@ F.create({ type: 'Panel', isFluid: true, id: 'Panel1', renderTo: '#wrap', title:
 4. **动态选项卡各写法不同**：F.js `F.ui.TabStrip1.addTab({...})`；Core-MVC/RazorPages `UIHelper.TabStrip("id").AddTab(...)`；Core-RazorForms 直接调用 `TabStrip1.AddTab(...)` / `HideTab(...)`；Pro 使用 `RegisterStartupScript(TabStrip1.GetAddTabReference(...))`；**Java 直接在控件字段上调 `TabStrip1.addTab(id, url, title, iconUrl, closable)` / `TabStrip1.hideTab(id)`**。详见 [references/tab.md](references/tab.md)。
 5. **Accordion 面板用 `<Panes>`/`AccordionPane`**（Java `<f:panes>`/`<f:accordion-pane>`；不是 `<Items>`/Tab）；面板切换**服务端事件** `OnPaneIndexChanged`（Java `on-pane-index-changed`）在 **Pro / Core-RazorForms / Java** 上都能直接声明。Pro 推荐设置 `EnableImplicitChangeEvents="false"`，声明事件即可自动回发；Core-MVC/RazorPages 读客户端 `getActivePaneIndex()`。详见 [references/accordion.md](references/accordion.md)。
 6. **Java 折叠事件直接写属性**：`on-collapse`/`on-expand`（不像 Pro 需 `EnableCollapseEvent`/`EnableExpandEvent` 开关）。Region 布局 Java 另有 `<f:region-panel>`/`<f:regions>`/`<f:region>` 便捷控件（见 `布局`）。
-7. **绝不编造 API**：不确定就查官网公开 API 与同模式官方示例；Java 属性名 = Core 属性名转 kebab-case，属性「值」（枚举/图标）仍 PascalCase。
+7. **绝不编造 API**：不确定就查官网公开 API 与同模式官方示例；Java 属性按同版标签和示例核对。
 
 ## 官方资源（Official Resources）
 
 - 在线 API：JS https://fineui.com/js/api/ · Pro https://fineui.com/pro/api/ · Core https://fineui.com/core/api/
-- **FineUI.Java**：控件属性语义同 Core（属性名转 kebab-case、值保持 PascalCase），客户端 F.js API 与 JS 端完全相同；查属性先看 Core API 再按命名约定转写。
+- **FineUI.Java** 的标签属性使用 kebab-case。先查同版 Java 示例或 API，再核对后台方法、事件参数及适用版次。

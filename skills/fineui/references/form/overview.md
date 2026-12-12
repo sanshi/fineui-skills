@@ -87,11 +87,13 @@ public class Login extends FineUIPageBase {
 | 文件 | 何时读 |
 |------|--------|
 | [references/form-layout.md](references/form-layout.md) | Form vs SimpleForm、LabelWidth/LabelAlign、多列 FormRow/ColumnWidths |
+| [下拉候选](references/dropdown-data.md) | v16.3.0 起即时输入、补全、远程搜索、分页、回显、多选和换源 |
+| [具名触发按钮](references/triggers.md) | v16.4.0 起支持独立清空图标、两侧按钮、点击回发和运行时控制 |
 | [references/fields.md](references/fields.md) | 基础字段（TextBox/TextArea/NumberBox/DatePicker/DropDownList/CheckBox/RadioButtonList/CheckBoxList/TimePicker/Label/Hidden）+ 读值 |
 | [references/advanced-fields.md](references/advanced-fields.md) | 高级字段：FileUpload（文件上传）、TriggerBox（触发器）、DropDownBox（下拉树/下拉表格/多选下拉）、HtmlEditor（富文本） |
 | [references/html-editor.md](references/html-editor.md) | v16.2.0 内置富文本编辑器、资源、工具栏、HTML 边界和旧引擎兼容 |
 | [references/calendar.md](references/calendar.md) | Calendar 内嵌日历：日期与范围、月/年/时间面板、最小最大日期、选择事件与读写值 |
-| [references/validation.md](references/validation.md) | 必填/正则/比较/自定义校验、整表校验、服务端 MarkInvalid |
+| [references/validation.md](references/validation.md) | 必填/正则/比较/自定义校验、整表校验、服务端 MarkInvalid、Core RazorForms 的 ApplyModelErrors |
 
 ## 相关分类（Related Skills）
 
@@ -116,4 +118,4 @@ Core RazorForms/Java 在 FormRow 中程序化创建字段时，纯动态方法�
 ## 官方资源（Official Resources）
 
 - 在线 API：JS https://fineui.com/js/api/ · Pro https://fineui.com/pro/api/ · Core https://fineui.com/core/api/
-- **FineUI.Java**：控件属性语义与 Core 一致（属性名 kebab-case、枚举值同 Core），客户端 F.js API 与 JS 端完全相同；查属性时参考 Core API 再按命名约定转 kebab-case。
+- **FineUI.Java** 的标签属性使用 kebab-case。先查同版 Java 示例或 API，再核对后台方法、事件参数及适用版次。

@@ -50,7 +50,7 @@ Pro、Core RazorForms 和 Java 可声明 `FileSelected` 后台事件完成选定
 
 ## TriggerBox（触发器输入框）
 
-带可点击图标按钮的文本框，是 DropDownList / DatePicker / NumberBox 的基类。常用于"点击图标弹出选择窗口"场景（如弹出树选择、日期范围）。
+带触发图标的文本框，可用于点击图标打开选择窗口。服务端 DropDownList、DatePicker、NumberBox 各自提供对应入口，不从 TriggerBox 推断属性。v16.4.0 起，可通过[具名触发按钮](triggers.md)并排放置多个业务按钮。
 
 - `TriggerCls`：自定义触发图标样式类（如 `f-triggericon-search`）
 - `TriggerClick` 事件：点击图标时触发（服务端或客户端）
@@ -76,7 +76,7 @@ F.TriggerBox().ID("tbx1").Label("选择节点").TriggerCls("f-triggericon-search
 <f:TriggerBox ID="tbx1" Label="选择节点" TriggerCls="f-triggericon-search" OnTriggerClick="tbx1_TriggerClick"></f:TriggerBox>
 ```
 ```html
-<!-- FineUI.Java（Thymeleaf 方言）：触发图标用 trigger-icon="Search"（不是 TriggerCls）；示例用客户端 triggerclick 监听打开窗口 -->
+<!-- FineUI.Java（Thymeleaf 方言）：触发图标用 trigger-icon="Search"，自定义样式用 trigger-cls；示例用客户端 triggerclick 监听打开窗口 -->
 <f:trigger-box id="TriggerBox1" show-label="false" trigger-icon="Search" empty-text="打开弹出窗口" enable-click-action="true">
     <f:listeners>
         <f:listener event="triggerclick" handler="onTriggerBox1TriggerClick"></f:listener>
@@ -224,7 +224,7 @@ DropDownBox1.setValues(java.util.Arrays.asList("php", "basic"));
 
 ## HtmlEditor（富文本编辑器）
 
-v16.2.0 默认采用基于 ProseMirror 的内置编辑器，支持主题、工具栏配置及原位 HTML 源码编辑。Pro/Core 使用 `Text`、Java 使用 `getText()/setText()` 读写 HTML，F.js 使用 `getValue()/setValue()`。服务端的旧编辑器路径属性为 `BasePath`，类型枚举为 `Editor`。
+自 v16.2.0 起默认采用基于 ProseMirror 的内置编辑器，支持主题、工具栏配置及原位 HTML 源码编辑。Pro/Core 使用 `Text`、Java 使用 `getText()/setText()` 读写 HTML，F.js 使用 `getValue()/setValue()`。服务端的旧编辑器路径属性为 `BasePath`，类型枚举为 `Editor`。
 
 创建配置、资源加载和旧引擎兼容见 [富文本编辑器](html-editor.md)。升级后需要继续编辑图片或表格、依赖旧插件或原生实例接口的页面，显式保留原 `Editor` 和对应资源。
 

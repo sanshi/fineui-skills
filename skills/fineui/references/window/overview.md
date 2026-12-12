@@ -83,7 +83,7 @@ public class Window extends FineUIPageBase {
 
 | 文件 | 何时读 |
 |------|--------|
-| [references/window.md](references/window.md) | Window 容器（内联/iframe）、打开/关闭、iframe 回传数据（closeArgument） |
+| [references/window.md](references/window.md) | Window 容器（内联/iframe）、打开/关闭、重开保留输入、左侧缩放手柄、iframe 回传数据（closeArgument） |
 | [references/messagebox.md](references/messagebox.md) | Alert 对话框、Confirm 确认框、Notify 通知框（含图标、回调） |
 
 ## 相关分类（Related Skills）

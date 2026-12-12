@@ -1,6 +1,6 @@
 # 富文本编辑器
 
-适用于 FineUI.Pro、Core 三种模式和 Java 的 `HtmlEditor`，F.js 是共同客户端实现。v16.2.0 默认引擎为 `Editor.Default`（JS 为 `editor: 'default'`），编辑内核使用 ProseMirror，工具栏和编辑区域跟随 FineUI 主题。
+适用于 FineUI.Pro、Core 三种模式和 Java 的 `HtmlEditor`，F.js 是共同客户端实现。自 v16.2.0 起，默认引擎为 `Editor.Default`（JS 为 `editor: 'default'`），编辑内核使用 ProseMirror，工具栏和编辑区域跟随 FineUI 主题。
 
 ## 创建与取值
 

@@ -106,7 +106,7 @@ notify.show();
 
 ### Core MVC / RazorPages 的 UIHelper 即时更新
 
-仅适用于 v16.1.0 的 Core MVC/RazorPages UIHelper，不套用到控件创建的流式方法、标签、Core RazorForms 控件属性、Pro、Java 或 F.js setter。支持 Raw 的文字方法使用可选可空布尔参数，例如 `UIHelper.Label("labResult").Text(text, textRaw: false)`；省略或 null 保留浏览器当前 Raw，false/true 才同时修改。`TextRaw(false)` 等方法只改变已有内容的显示方式，`TextRawHtml(new RawHtml(html))` 等方法同时设置两项，传 null 清空并撤销 Raw。标题、提示、确认文字、开关文字及表格提示和表头遵循相同规则。false 不强制开启 EncodeText；Label 要显示字面 HTML 时仍须保持 EncodeText=true。
+自 v16.1.0 起，以下规则适用于 Core MVC/RazorPages 的 UIHelper，不套用到控件创建的流式方法、标签、Core RazorForms 控件属性、Pro、Java 或 F.js setter。支持 Raw 的文字方法使用可选可空布尔参数，例如 `UIHelper.Label("labResult").Text(text, textRaw: false)`；省略或 null 保留浏览器当前 Raw，false/true 才同时修改。`TextRaw(false)` 等方法只改变已有内容的显示方式，`TextRawHtml(new RawHtml(html))` 等方法同时设置两项，传 null 清空并撤销 Raw。标题、提示、确认文字、开关文字及表格提示和表头遵循相同规则。false 不强制开启 EncodeText；Label 要显示字面 HTML 时仍须保持 EncodeText=true。
 
 Label、HyperLink、LinkButton 的旧 `encodeTextOnServerSide` 参数已删除。旧 `Text(html, true)` 仍可能编译，但已变为 Raw=true；旧工程必须检查这些调用，不按旧编码含义继续使用。表格列更新按表格 ID 与 ColumnID 定位，例如 `UIHelper.RenderField("Grid1", "Name").HeaderText(text, headerTextRaw: false)`。
 

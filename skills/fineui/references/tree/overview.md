@@ -84,6 +84,10 @@ F.create({
 
 Core/Java 可动态切换复选框及图标、选中/悬停样式、链接、多选、双击或单击展开、同级单节点展开、右键选中及父子级联；Java 使用相应的 `set...` 方法，Core 可直接给控件属性赋值。切换保留已有节点、勾选、选择和展开结果，从下一次交互采用新规则。清空整棵树使用 `Tree1.ClearData()` / `Tree1.clearData()`，F.js 使用 `clearData()`；它们同时清除选择且不触发选择事件。Pro 的动态能力按其公开属性与对应版本核对，不将 Core/Java 新增接口直接套用。
 
+## 自动收起展开箭头占位
+
+v16.4.0 起，数据在平面列表和层级树之间切换时，可使用 `AutoHideExpanders="true"`（Pro、Core），MVC 用 `.AutoHideExpanders(true)`，Java 用 `auto-hide-expanders="true"`，F.js 用 `autoHideExpanders: true`。默认关闭。仅当所有节点都不可展开时收起占位。重新加载包含可展开节点的数据后自动恢复。已折叠的父节点仍可展开，不会因此隐藏箭头。客户端可调用 `tree.setAutoHideExpanders(true)`。
+
 ## 参考文档（Documentation Reference Files）
 
 | 文件 | 何时读 |

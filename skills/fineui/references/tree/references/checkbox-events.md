@@ -90,11 +90,8 @@ public void btnGetCheckedValues_Click(Object sender, EventArgs e) {
 ```javascript
 // 页面内 JS
 function getCheckedNodes() {
-    var result = [];
-    $.each(F.ui.Tree1.getCheckedNodes(true), function (index, node) {
-        result.push({ id: node.id, text: node.text });
-    });
-    return F.toJSON(result);
+    const nodes = F.ui.Tree1.getCheckedNodes(true);
+    return JSON.stringify(nodes.map(node => ({ id: node.id, text: node.text })));
 }
 ```
 ```csharp

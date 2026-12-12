@@ -35,7 +35,7 @@ Core 三种模式与 Java 的 FineUI 首屏和 UI 回发均使用 JSON。官方 
 
 ## 前置要求
 
-- 当前技能源码的版本以 `plugin.json` 和技能顶部的 `metadata.version` 为准。旧版项目优先使用与项目版本一致的技能、源码和示例；不能把官网当前 API 直接当作旧版已支持的 API。
+本版技能以 **FineUI v16.4.0** 为准。新项目可直接采用各分类的示例。维护旧项目时，请先核对项目依赖和同版示例，再根据[升级指南](skills/fineui/references/upgrade/overview.md)判断哪些写法需要调整。
 
 ## 安装技能
 
@@ -70,25 +70,37 @@ npx skills update
 
 如果项目以前安装过 12 个独立的 `fineui-*` 技能，更新后运行 `npx skills list` 检查安装结果；全局安装用 `npx skills list -g`。若旧技能仍在，运行 `npx skills remove`（全局安装加 `-g`）选择这些旧入口，再安装或保留新的 `fineui` 技能，避免选择器同时出现新旧技能。
 
+## 升级项目
+
+先打开[升级路径与验收清单](skills/fineui/references/upgrade/overview.md)，核对源版本、目标版本、部署栈和版次。跨版本升级按顺序检查中间的变更。
+
+- [v16.2.0](skills/fineui/references/upgrade/references/v16.2.md) 涵盖编辑器、jQuery UI、表格数据键、iframe 重开，也包含 v16.1.2 的签名和精度变化。
+- [v16.3.0 与 v16.3.1](skills/fineui/references/upgrade/references/v16.3.md) 区分 jQuery 可选、展示列表点击、卡片阈值和原生 Excel 导出列迁移。
+- [升级到 v16.4.0](skills/fineui/references/upgrade/references/v16.4.md) 说明如何更新全量脚本和语言包、为动态控件加载分包、保留行勾选、配置单元格选择，以及读取本次点击的列。
+
+例如可以要求助手“检查这个 v16.2.0 项目升级到 v16.4.0 的影响，按文件列出要修改的代码、可暂留的兼容写法和验证步骤。重点检查依赖 jQuery 的页面，以及隐藏选中底色但需要保留勾选的表格。”
+
 ## 技能分类
 
 安装时只显示一个 `fineui` 技能。技能内提供以下分类：
 
 | 分类 | 说明 |
 |------|------|
-| [基础与模式](skills/fineui/references/foundation/overview.md) | 基础：写法判定、`F.create`、PageManager、页面骨架、客户端事件与回发、RawHtml 安全模型、命名约定 |
-| [表格](skills/fineui/references/grid/overview.md) | 表格：列、数据、编辑、选择、分页、排序、合计行、过滤、多表头、分组、树表格、列锁定、合并、行扩展、事件、拖拽排序和大数据；v16.1.1 回发动态修改表格 |
+| [基础与模式](skills/fineui/references/foundation/overview.md) | [全量脚本与分包](skills/fineui/references/foundation/references/client-resources.md)、写法判定、`F.create`、PageManager、页面骨架、客户端事件与回发、RawHtml 安全模型、命名约定 |
+| [表格](skills/fineui/references/grid/overview.md) | 列、数据、编辑、选择、分页、排序、过滤、分组、行移动、动态配置、[选区与剪贴板](skills/fineui/references/grid/references/cell-actions.md)、[原生 Excel 导出](skills/fineui/references/grid/references/excel-export.md) |
 | [图表](skills/fineui/references/chart/overview.md) | v16.2.0 内置 Chart、系列与数值轴、后台数据绑定、业务键点击和资源加载 |
-| [表单](skills/fineui/references/form/overview.md) | 表单与日历：拖放上传、内置富文本编辑器、填写说明、字段校验、日历和取值 |
-| [数据列表](skills/fineui/references/datalist/overview.md) | 数据列表：静态项、数据绑定、图文内容、单选多选、分组、导航和加载更多 |
+| [表单](skills/fineui/references/form/overview.md) | [远程下拉与补全](skills/fineui/references/form/references/dropdown-data.md)、[具名按钮](skills/fineui/references/form/references/triggers.md)、上传、编辑器、字段校验、模型错误与日历 |
+| [数据列表](skills/fineui/references/datalist/overview.md) | 数据绑定、图文渲染、展示列表点击、单选多选、分组、导航和加载更多 |
 | [窗口](skills/fineui/references/window/overview.md) | 窗口与消息框：Window、iframe、关闭回传、Alert、Confirm 和 Notify |
-| [树](skills/fineui/references/tree/overview.md) | 树：节点、图标、后台建树、数据绑定、复选框、级联、节点事件和异步加载 |
+| [树](skills/fineui/references/tree/overview.md) | 节点、图标、展开箭头占位、后台建树、数据绑定、复选框、级联、节点事件和异步加载 |
 | [容器](skills/fineui/references/panel/overview.md) | 容器：Panel、ContentPanel、GroupPanel、工具栏、折叠、Tools、页签拖动与滚轮浏览、Accordion |
-| [布局](skills/fineui/references/layout/overview.md) | 布局：Fit、Region、HBox、VBox、Block、Column、Anchor 和视口自适应 |
+| [布局](skills/fineui/references/layout/overview.md) | [AutoColumn、Block 和卡片阈值](skills/fineui/references/layout/references/responsive.md)、Fit、Region、HBox、VBox、Column 和 Anchor |
 | [按钮](skills/fineui/references/button/overview.md) | 按钮：语义色、图标、徽标、点击事件、确认按钮、LinkButton、ButtonGroup 和下拉菜单 |
 | [主题设置](skills/fineui/references/theming/overview.md) | 主题设置：全局默认、PageManager 覆盖和运行时切换 |
 | [自定义主题](skills/fineui/references/custom-theme/overview.md) | 自定义主题：配色设计、配置生成、三栈接入、运行截图验证和主题包交付 |
-| [版本升级](skills/fineui/references/upgrade/overview.md) | 版本升级：覆盖 v10 至 v16.2.0，按模式核对生命周期、API、空值与类型变化；包含默认编辑器、原生指针交互和列表绑定变化 |
+| [版本升级](skills/fineui/references/upgrade/overview.md) | 覆盖 v10 至 v16.4.0，按版本和模式提供搜索词、替代代码与回归步骤 |
+
+Core RazorForms 保留本页 OnPost、Parameter 和 UIHelper 即时更新的条件见 [v16.1.1 旧事件兼容](skills/fineui/references/foundation/references/razorforms-compatibility.md)。
 
 ## 用法
 
@@ -108,7 +120,3 @@ AI 会自动命中相关技能，按 FineUI 官方写法生成对应端的代码
 ## License
 
 [MIT](./LICENSE)
-
-### Core v16.1.1 兼容说明
-
-[旧事件兼容参考](skills/fineui/references/foundation/references/razorforms-compatibility.md) 说明在 RazorForms 中保留本页 OnPost、Parameter 和 UIHelper 即时更新的边界，并包含对象绑定和混合事件示例。此项是 Core 的兼容能力，不扩展到 Java 或 Pro 的事件合同。

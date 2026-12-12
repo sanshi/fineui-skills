@@ -1,6 +1,6 @@
 ---
 name: fineui
-description: 帮助开发者在 F.js、FineUI.Pro、FineUI.Core 和 FineUI.Java 项目中选择正确开发模式、查找官方用法并实现页面、控件、主题或升级。涉及 FineUI 的页面、表格、表单、布局、树、窗口、按钮、主题及迁移时使用。
+description: 帮助开发者在 F.js、FineUI.Pro、FineUI.Core 和 FineUI.Java 项目中选择正确开发模式、查找官方用法并实现页面、控件、主题或升级。涉及 FineUI 的页面、表格选区、Excel 导出、表单、布局、树、窗口、按钮、主题、脚本依赖及版本迁移时使用。
 metadata:
   author: FineUI
   version: "16.3.0"
@@ -8,13 +8,13 @@ metadata:
 
 # FineUI 开发
 
-先识别项目使用的产品版本、部署栈与开发模式，再读取对应分类。只打开解决当前任务所需的参考文件，避免把所有控件资料一次放入上下文。
+本版参考资料以 FineUI v16.4.0 为准。先识别项目使用的产品版本、部署栈与开发模式，再读取对应分类。只打开解决当前任务所需的参考文件，避免把所有控件资料一次放入上下文。
 
 ## 判定版本和模式
 
 1. 从项目的包、依赖声明或运行资源确认**准确版本**；缺少证据时询问用户或说明版本未确定。技能版本以本文件顶部的 `metadata.version` 为准，官网在线文档只提供当前版本。项目版本不一致时，不把当前文档中的 API 当作旧版已验证事实；优先查看项目依赖的源码、已有代码和同版示例。
 2. `.aspx` 与 `<f:Xxx runat="server">` 属于 Pro；`F.create(...)` 属于 F.js；Core 的 `Html.F()` 和 `<f:Xxx>` 都需结合全局配置、页面类及请求判断模式，不能仅凭流式声明或 OnPost 推断未启用 RazorForms；Spring Boot、Thymeleaf 的 `<f:xxx>` 属于 Java。混合项目按当前页面判断。说明开发模式时使用 Core RazorForms 全称，避免用缩写增加理解成本。
-3. 先读 [基础与模式](references/foundation/overview.md)，再选择下面一个或少数几个分类。跨模式复制代码前核对标签、事件和后台生命周期。
+3. 升级或兼容性审查先读[版本升级](references/upgrade/overview.md)，按源版本和目标版本选择跨过的章节。升级到 v16.4.0 时，先核对行选择、单元格选择、脚本文件名和动态控件依赖。跨过 v16.3.1 时还要检查 Excel 导出列接口。其它开发任务先读 [基础与模式](references/foundation/overview.md)，再选择下面一个或少数几个分类。跨模式复制代码前核对标签、事件和后台生命周期。
 
 ## 按任务选择参考资料
 
@@ -22,19 +22,24 @@ metadata:
 |------|------|
 | Core RazorForms 兼容旧 Url.Handler、OnPost、Parameter | [旧事件兼容](references/foundation/references/razorforms-compatibility.md) |
 | 页面骨架、开发模式、事件与回发、可信 HTML | [基础与模式](references/foundation/overview.md) |
+| jQuery 依赖、全量包、分包、语言包、脚本动态创建 | [客户端资源](references/foundation/references/client-resources.md) |
+| 远程下拉、自动补全、按 ID 回显 | [下拉数据](references/form/references/dropdown-data.md) |
+| 清空图标、具名触发按钮 | [输入框操作](references/form/references/triggers.md) |
 | 表单、字段、校验、日历 | [表单](references/form/overview.md) |
 | 清空行、列表或节点选择，区分清数据、重置与取消树勾选 | [统一清空选择](references/form/references/clear-selection.md) |
 | 表格、列、选择、分页、编辑与数据加载，回发修改表格属性 | [表格](references/grid/overview.md) |
+| 行选择与格选择、框选、复制粘贴、填充 | [单元格操作](references/grid/references/cell-actions.md) |
+| Core 或 Java 导出 Excel 工作簿 | [原生 Excel](references/grid/references/excel-export.md) |
 | 图表、后台绑定、数据点点击与表格联动 | [图表](references/chart/overview.md) |
 | 数据列表 | [数据列表](references/datalist/overview.md) |
 | 树与节点 | [树](references/tree/overview.md) |
 | 面板、标签页、手风琴 | [容器](references/panel/overview.md) |
-| Fit、Region、HBox 等布局 | [布局](references/layout/overview.md) |
+| AutoColumn、Block、响应式卡片及常用布局 | [布局](references/layout/overview.md) |
 | 按钮及下拉菜单 | [按钮](references/button/overview.md) |
 | 窗口、Alert、Confirm、Notify | [窗口](references/window/overview.md) |
 | 内置主题切换 | [主题设置](references/theming/overview.md) |
 | 自定义主题的设计、生成和验证 | [自定义主题](references/custom-theme/overview.md) |
-| 旧项目迁移（覆盖 v10 至 v16.2.0） | [版本升级](references/upgrade/overview.md) |
+| 升级审查、迁移与回归（v10 至 v16.4.0） | [版本升级](references/upgrade/overview.md) |
 
 ## 在线资料的读取顺序
 

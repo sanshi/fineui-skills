@@ -2,6 +2,21 @@
 
 清空全部选择使用 `DataList1.ClearSelection()`（Pro / Core）、`DataList1.clearSelection()`（Java / F.js）；包含不可选项的旧选择，保留列表数据。后台状态时机、UIHelper 与旧写法迁移见[统一清空选择](../../form/references/clear-selection.md)。
 
+## v16.3.0 起，展示列表单击打开详情
+
+`EnableSelect=false`（Java `enable-select="false"`，JS `selectable: false`）时，点击可用项仍会触发 `beforeitemclick` 和 `itemclick`，不改变选中值或高亮。用第二个参数定位点击的项。以下例子在创建后绑定到已有的 `DataList1`，页内有 `labDetail` 标签。
+
+```js
+F.ui.DataList1.on('itemclick', function (event, value) {
+    const item = this.getItemData(value);
+    if (item) {
+        F.ui.labDetail.setText(item.text);
+    }
+});
+```
+
+`beforeitemclick` 返回 `false` 会阻止本次选择和后续 `itemclick`。已有 DOM 委托也打开同一详情时保留一个入口。多选列表用 Shift 向上或向下跨组连选时，组头和禁用项会跳过。
+
 ## 单选与多选
 
 | 用途 | F.js | Pro / Core | FineUI.Java |
@@ -67,7 +82,7 @@ F.js 数据需要在 `fields` 中包含 `group`。分组只改变列表的展示
 列表项设置 `NavigateUrl`、`Target` 和 `ShowArrow` 后可以作为移动端导航入口：
 
 ```html
-<f:DataListItem Text="产品文档" NavigateUrl="~/docs/" Target="_self" ShowArrow="true" />
+<f:DataListItem Text="产品文档" Value="docs" NavigateUrl="~/docs/" Target="_self" ShowArrow="true" />
 ```
 
 ```html

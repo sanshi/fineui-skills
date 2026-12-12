@@ -56,15 +56,18 @@ Grid 级开 `AllowColumnLocking`（**不是 `EnableLock`**），列级用 `Enabl
 
 ---
 
+自 v16.4.0 起，未开启锁列时调用 `lockColumn` 或 `unlockColumn` 会保留已有配置，且不触发事件。初始位置在列上配置 `locked`、`lockedPosition`。
+
 ## 2. 列拖拽排序（Column Move）
+
+v16.4.0 企业版可在已有列移动和列菜单上开启 `EnableHeaderMenuMove`（JS `columnMenuMove`，Java `enable-header-menu-move`），菜单向左或向右移动一列。移动范围限同组和同一锁定区域，仍触发 `columnmove`。
 
 Grid 开 `EnableColumnMove="true"`（F.js `columnMoving: true`）。列顺序变化触发客户端 `columnmove` 事件，**没有内置服务端事件**——要持久化顺序得自定义回发。
 
 ```javascript
-// F.js / 各栈的 columnmove 监听器（签名相同）
+// Pro、Core RazorForms 和 Java 的平面列示例。只提交列 ID，后台须校验权限和顺序。
 function onGrid1ColumnMove(event, targetColumnId, sourceColumnId, operation) {
-    var grid = this;
-    var columnIds = $.map(grid.columns, function (c) { return c.columnId; });
+    const columnIds = this.columns.map(column => column.columnId);
     F.customEvent('Grid1_ColumnMove', { columnIds: columnIds });
 }
 ```
@@ -81,30 +84,12 @@ function onGrid1ColumnMove(event, targetColumnId, sourceColumnId, operation) {
 </f:grid>
 ```
 
-**服务端持久化列顺序**（Pro / Core RazorForms / Java 均用 `Page_CustomEvent`；应用保存的顺序用列的 `ColumnOrder`）：
+**服务端保存和恢复列顺序**
 
-```csharp
-// Core-RazorForms —— 接收自定义事件
-protected void Page_CustomEvent(object sender, CustomEventArgs e) {
-    if (e.EventName == "Grid1_ColumnMove") {
-        var columnIds = e.EventArgumentsAsJObject.Value<JArray>("columnIds");
-        HttpContext.Session.SetObject(KEY, columnIds);
-    }
-}
-// 回显：Grid1.FindColumn(columnId).ColumnOrder = order;
-```
-```java
-// FineUI.Java —— 同样用 Page_CustomEvent 接收前端上报的列布局；回显用列的 setColumnOrder/setWidth/setHidden
-public void Page_CustomEvent(Object sender, CustomEventArgs e) {
-    if ("Grid1_ColumnMove".equals(e.getEventName())) {
-        session().setAttribute(KEY, e.getArgument());   // 保存 JSON（含各列 columnId/width/hidden）
-    }
-}
-// 回显（Page_Load 里）：GridColumn col = Grid1.getColumnById(columnId);
-//                       col.setColumnOrder(order); col.setWidth(w); col.setHidden(true);
-```
-
-> **注**：Java 示例里的 `session()` 是**页面类里自定义的私有辅助方法**（`return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest().getSession();`），**不是** `FineUIPageBase` 内置方法——照抄时需自行定义，或直接注入/获取 `HttpSession`。
+1. Pro、Core RazorForms、Java 在 `Page_CustomEvent` 中匹配 `Grid1_ColumnMove`。上例发送 `{"columnIds":["Amount","OrderNo"]}`，只包含平面表格的列 ID。Pro 和 Core RazorForms 从 `e.EventArgumentsAsJObject["columnIds"]` 取数组。Java 用 `e.getEventName()` 判断名称，将 `e.getArgument()` 的完整 JSON 按对象解析后读取 `columnIds`。
+2. 以当前用户有权使用的列为准。若只允许 `OrderNo` 和 `Amount` 两列整体换序，接受两个不同 ID 组成的完整排列，拒绝未知列、重复列、缺列及非字符串值。存在分组或锁列时还要校验移动范围。保存时按用户和表格区分配置。官方示例的 `Session.SetObject` 和 `session()` 由示例项目提供，业务项目可直接使用自己的存储方式。
+3. 重新打开页面，在表格列就绪后按保存顺序从 0 编号。Core RazorForms 和 Pro 通过 `Grid1.FindColumn(columnId)` 找到列后设置 `ColumnOrder`，Java 用 `Grid1.findColumn(columnId)` 和 `setColumnOrder(order)`。先按当前权限和列定义复核，配置过期时恢复默认顺序。上例应先显示金额，再显示订单号。
+4. 如果还要恢复列宽和显隐，另监听 `columnresize`、`columnhide`、`columnshow`，把提交格式和后台解析同时改为带 ID、宽度和显隐的对象数组。
 
 > 只允许同组内移动：Core 设置 `EnableColumnMove="true" EnableSameGroupColumnMove="true"`；Java 设置 `enable-column-move="true" enable-same-group-column-move="true"`。表头有分组时，限制按直接父分组判断。
 
@@ -125,7 +110,13 @@ function onRowMove(event, sourceRowId, targetRowId, position) {
 
 Pro、Core RazorForms 和 Java 可在保存按钮中调用 `F.customEvent('Grid1_RowSort', { rowIds: rowIds })`，由 `Page_CustomEvent` 校验行 ID、权限及完整性后保存。纯 JS 页面通过自己的业务请求或本地存储保存顺序。Core MVC/RazorPages 用明确的业务事件地址提交；不要直接照搬这些模式不具备的页面级自定义事件。若希望用户确认后保存，可让监听器只显示顺序，由“保存”按钮提交。
 
-内存分页限当前页。实际存在列排序、表头筛选、行或单元格编辑、行展开、树、行分组、卡片、大数据、延迟渲染或数据库分页时暂停拖拽；恢复兼容状态后手柄可重新使用。`EnableRowDragDrop/AllowRowMove` 不是公开属性。原来的 `moveRowUp/moveRowDown` 按钮式移动和跨表格业务搬移仍是不同操作。
+内存分页限当前页。存在有效列排序、启用过滤、整行编辑、行扩展、行分组、卡片、大数据、延迟渲染或数据库分页时会暂停拖拽。v16.2.0 和 v16.3.x 的单元格编辑、树表格同样暂停拖拽。
+
+### v16.4.0 企业版的编辑和树表格拖动
+
+- 单元格编辑表格按下手柄先完成当前输入，校验失败时继续编辑。拖动只改变顺序，保存时将[字段修改](editing.md)与按主键排列的行顺序一起提交，成功后再接受修改。
+- 树表格默认只允许同级排序。开启 `AllowRowReparent`（JS `allowRowReparent`，Java `allow-row-reparent`）后可移动整棵子树。目标边缘表示 `before/after`，目录中央 `append` 表示追加为子项。已加载的折叠目录可直接追加，未加载的目录先展开加载。
+- 树表格 `beforerowmove(event, sourceId, targetId, position, oldParentId, newParentId)` 在预览和松手时都可能执行，返回 `false` 拒绝，不在此处写库。完成后的 `rowmove` 同样提供六个参数，根层父 ID 为 `null`。普通平面表格仍使用前四参。保存时校验归属、可写范围、重复节点和父子循环，保留折叠分支中的后代。
 
 [行拖拽与保存示例](https://fineui.com/core/demo/#/GridMove/RowSort)
 
@@ -194,16 +185,16 @@ listeners: {
 </f:grid>
 ```
 
-> **大数据模式限制**（示例注释）：不支持树表格、行分组、单元格编辑、列锁定、单元格合并、模板列放输入字段；要求每行行高相同（`FixedRowHeight="true"`）且表格高度固定/在布局中。
+固定行高并给表格明确的可视高度。大数据按视口加载行元素，`EnableDelayRender`（JS `delayRender`）分批渲染已加载的行。前者生效时会关闭后者。需要等待延迟渲染补齐再读行元素时调用 `grid.waitForDelayRender(callback)`，普通表格立即执行回调。大数据模式中离屏行可能没有 DOM，按 ID 和行数据处理。
 
 ---
 
 ## 关键约束
 
 1. **Grid 级 vs 列级锁定名字不同**：Grid `AllowColumnLocking`（Java `allow-column-locking`）；列 `EnableLock`+`Locked`（Java `enable-lock`+`locked`）。别互换。
-2. **列/行拖拽无服务端事件**：`columnmove` 客户端签名 `(event, targetColumnId, sourceColumnId, operation)`；持久化统一用 `F.customEvent` + `Page_CustomEvent`（C# 读 `e.EventArgumentsAsJObject`，Java 读 `e.getEventName()` / `e.getArgument()`；回显用列 `ColumnOrder` / `setColumnOrder(...)`）。行拖拽本身是 `moveRowUp`/`moveRowDown`/`addNewRecords`/`deleteRows` 客户端方法，无 `EnableRowDragDrop` 属性。
+2. **区分手柄和按钮**。拖动用 `EnableRowMove` 和 `rowmove`，按钮移动用 `moveRowUp/moveRowDown`。列拖动监听 `columnmove(event, targetColumnId, sourceColumnId, operation)`。Core MVC 和 RazorPages 分别用明确的 Action 和 Handler 保存，纯 JS 由业务自行保存。
 3. **合并是客户端方法**：`mergeCells`（手动跨行列）/ `mergeColumns`（自动纵向），在 `dataload` 里调，无服务端属性；与行扩展列互斥。
-4. **大数据前提是固定行高**，且与树/分组/编辑/锁定/合并互斥。
+4. **大数据前提是固定行高**。涉及编辑或填充时，以目标版支持的组合和离屏行实测为准。
 
 ## See also
 

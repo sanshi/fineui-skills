@@ -1,5 +1,7 @@
 # Grid 表头过滤（Header Filter）
 
+服务端表头过滤属于企业版功能。v16.4.0 起，菜单中的操作按钮为“应用”和“清空”。点击“清空”立即移除本列条件，其余列条件保留。需要清空整个表格时再使用清除全部过滤的入口。
+
 给列加过滤器：表头菜单里弹出过滤框（文本/数字/日期/下拉/复选），或用**行内过滤行**（inline）。过滤后**重新查询数据并重绑**——服务端过滤是重点，各栈读取过滤条件的 API 不同。
 
 ## 概念 → 各写法属性名对照
@@ -76,7 +78,8 @@ columns: [
 ### Core-TagHelper（RazorForms / RazorPages，列标签相同）
 
 ```html
-<f:Grid ID="Grid1" AllowFilters="true" OnFilterChanged="Grid1_FilterChanged">   <%-- RazorPages 见 §4 末尾「绑定处理器」的 Url.Handler 写法 --%>
+<!-- 这里使用 RazorForms 事件名。RazorPages 按下文的 Url.Handler 写法绑定。 -->
+<f:Grid ID="Grid1" AllowFilters="true" OnFilterChanged="Grid1_FilterChanged">
     <Columns>
         <f:RenderField ColumnID="Name" DataField="Name" HeaderText="姓名" EnableFilter="true" />
         <f:RenderField ColumnID="Major" DataField="Major" HeaderText="所学专业" EnableFilter="true">

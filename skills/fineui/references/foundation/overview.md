@@ -14,7 +14,7 @@
 | **Java** | Spring Boot | **Thymeleaf 方言标签** `<f:xxx>`（kebab-case） |
 
 > `Fluent API` / `TagHelper` 是**前台写法**、不是模式名；Core 模式说 MVC / RazorForms / RazorPages。RazorForms 与 RazorPages 共用 TagHelper 标签，但数据初始化/事件不同。
-> **FineUI.Java 是 Core-RazorForms 的「孪生栈」**：同样是「标签式有状态服务端组件」，但用 Spring Boot + Thymeleaf 方言，标签/属性全 kebab-case，页面类用 Java。**客户端 F.js 运行时四栈完全相同**（`F.ui.Grid1.xxx()`、渲染函数、监听器 JS 一字不差）。详见 [references/stacks.md](references/stacks.md)。
+> Java 与 Core RazorForms 都支持有状态标签和后台事件。四栈共用 F.js 控件，资源加载、客户端 ID 和回发入口仍要按项目确认。详见[开发模式](references/stacks.md)。
 
 ## 何时使用（When to Use）
 
@@ -60,6 +60,7 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 | 文件 | 何时读 |
 |------|--------|
 | [references/stacks.md](references/stacks.md) | 各写法差异总表、判定线索、命名约定、全局配置 |
+| [客户端资源](references/client-resources.md) | 区分 v16.2、v16.3 和 v16.4 的文件名与 jQuery 依赖，动态创建、分包、语言包 |
 | [references/page-scaffold.md](references/page-scaffold.md) | 最小页面骨架、PageManager 位置、Region/ViewPort 布局、共享 `_Layout` |
 | [references/events-postback.md](references/events-postback.md) | `ClickHandler`、服务端事件、Core RazorForms 同步／异步事件命名、`F.customEvent`、Pro 两个兼容开关与 Grid 行命令 |
 | [references/razorforms-compatibility.md](references/razorforms-compatibility.md) | Core v16.1.1 本页旧事件、对象绑定兜底和 UIHelper 边界 |
@@ -93,4 +94,4 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 
 - 在线 API：JS https://fineui.com/js/api/ · Pro https://fineui.com/pro/api/ · Core https://fineui.com/core/api/
 - 官网与示例：https://www.fineui.com/
-- **FineUI.Java**：控件属性语义与 Core 一致（属性名 kebab-case、值同 Core），客户端 F.js API 与 JS 端完全相同；查属性时参考 Core API 再按命名约定转 kebab-case。
+- **FineUI.Java** 的标签属性使用 kebab-case。先查同版 Java 示例或 API，再核对后台方法、事件参数及适用版次。

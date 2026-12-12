@@ -169,6 +169,10 @@ rowGroupField: 'EntranceYear', rowGroup: { collapsible: true }
 
 ---
 
+## 回发时切换分组
+
+Core 和 Java 企业版从 v16.1.2 起，修改分组字段、打开或关闭行分组时，在同一次回发重新绑定数据。Core 使用 `UIHelper.Grid(...).RowGroup(...)` 时随后调用 `DataSource(...)`。先按年份分组，再按专业分组，最后关闭，逐次核对分组头和小计。v16.4.0 起，从普通表格切换到行分组后可直接折叠和展开组头。按上下方向键跨组时会跳过小计行，选中相邻组的数据行。
+
 ## 关键约束
 
 1. **F.js 嵌套 vs .NET/Java 拍平**：F.js 所有分组选项在 `rowGroup:{}` 内（`collapsible`/`expanded`/`summary`/`summaryRowCount`/`renderer`）；.NET 与 Java 是一堆 `RowGroup*` / `EnableRowGroup` / `ExpandAllRowGroups` 独立属性（**Java 全 kebab-case**：`row-group-summary` / `enable-row-group` / `data-row-group-field` / `expand-all-row-groups`）。

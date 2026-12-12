@@ -91,6 +91,12 @@ public void ReplaceColumns_Click(Object sender, EventArgs e) {
 
 `PageSizeOptions` 在这两种模式中可于回发修改，配合 `ShowPageSizeSelector` 使用；`PagingToolbarVisible` 控制分页栏显隐。总数由业务明确设置时会保留，即使当前没有开启分页。列锁定和合计也可动态修改，合计数据按业务重新计算并设置。
 
+## 后续版本新增或调整的边界
+
+- v16.2.0 起，回发中更改或清除已有列的 `ColumnID` 会报错。需要新 ID 时新建并替换列。重绑后立即按新数据键读取，空集合会清空数据键。
+- v16.3.0 起，普通表格可更新 [ResponsiveCardWidth](../../layout/references/responsive.md)。不要在同一轮换列时同时更新该阈值。多列或多张表复用编辑器 ID 会发生冲突。
+- v16.4.0 起，普通表格支持回发更新 `EnableRowSelection` 和 `EnableCellSelection`。关闭会清空对应选择，重新打开后需要的默认选择应重新指定。[选区模式和操作开关](cell-actions.md)在创建时设置。
+
 ## 支持边界与升级核对
 
 - 暂不支持重建单元格编辑器、表头过滤器及其所属弹层和字段，也不支持替换重绘区域内的业务控件、业务 `Bars/Tools/PageItems` 集合。已有业务工具栏实例保留，框架分页部件按需更新。

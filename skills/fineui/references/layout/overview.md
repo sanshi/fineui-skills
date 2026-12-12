@@ -15,6 +15,7 @@
 | `Fit` | **唯一**子控件铺满容器（放一个 Grid/Form 常用） | layout-types |
 | `Region` | 区域布局：子面板 `RegionPosition` 定位 Top/Left/Center/Right/Bottom（Center 必填） | layout-types |
 | **`HBox` / `VBox`** | **弹性盒子（重点）**，子用 `BoxFlex` 分配空间 | **hbox-vbox** |
+| `AutoColumn` | v16.3.0 起按容器宽度自动分列、跨列与换行 | [容器响应](references/responsive.md) |
 | `Block` | 响应式栅格：子用 `Block/BlockSM/BlockMD/BlockLG`（1–12，行内和 12） | layout-types |
 | `Column` | 列布局（官方推荐改用 HBox） | layout-types |
 | `Anchor` | 锚点布局（表单默认），子用 `AnchorValue` | layout-types |
@@ -54,6 +55,7 @@
 | 文件 | 何时读 |
 |------|--------|
 | [references/hbox-vbox.md](references/hbox-vbox.md) | **HBox / VBox 弹性盒子（重点）**：BoxFlex、对齐、常见组合 |
+| [容器响应](references/responsive.md) | AutoColumn、Block 的 Container 模式、窄容器标签置顶及 Grid 响应式卡片 |
 | [references/layout-types.md](references/layout-types.md) | Fit / Region / Block / Column / Anchor + 视口自适应 |
 
 ## 相关分类（Related Skills）
@@ -70,7 +72,7 @@
 4. **视口自适应两种入口**：根面板 `IsViewPort="true"`（Java `is-view-port="true"`），或 Pro `<f:PageManager AutoSizePanelID="Panel1">`。
 5. **Block 一行总和 12**：子项 `Block/BlockSM/BlockMD/BlockLG`（Java `block/block-sm/block-md/block-lg`）值 1–12，行内和为 12（超出换行）；间距 `BlockConfigSpace`（Java `block-config-space`）；`InlineBlock` 是另一种布局，别与 `Block` 混淆。
 6. **HBox/VBox 弹性用 `BoxFlex`**（Java `box-flex`）：弹性子项 `BoxFlex`，固定子项用 `Width`/`Height`；"撑满 + 放 Grid"给弹性子项加 `Layout="Fit"`。见 [references/hbox-vbox.md](references/hbox-vbox.md)。
-7. **绝不编造 API**：不确定就查官网公开 API 与同模式官方示例；Java 属性名 = Core 属性名转 kebab-case。
+7. **绝不编造 API**：不确定就查官网公开 API 与同模式官方示例；Java 属性按同版标签和示例核对。
 8. **HBox/VBox 统一间隔优先用 `BoxConfigSpace`**（Java `box-config-space`，F.js `layout.space`），末项不追加间隔；四周留白用 `BodyPadding`。仅在说明等效写法或需要特殊边距时使用 `BoxConfigChildMargin` 与 `BoxConfigLastChildMargin`，不要机械保留旧写法留下的尾部空隙。迁移与覆盖顺序见 [references/hbox-vbox.md](references/hbox-vbox.md)。
 
 ## 官方资源（Official Resources）

@@ -4,7 +4,7 @@
 
 ## 取值一览（`LayoutType` 枚举）
 
-`Container`（默认，依次排列）、`Fit`、`Region`、`Block`（响应式）、`HBox`、`VBox`、`Column`、`Anchor`、`Accordion`、`Card`（TabStrip 用）、`Table`、`Absolute`、`InlineBlock`。
+`Container`（默认，依次排列）、`Fit`、`Region`、`Block`（响应式）、[AutoColumn](responsive.md)（v16.3.0 起按最小列宽自动分列）、`HBox`、`VBox`、`Column`、`Anchor`、`Accordion`、`Card`（TabStrip 用）、`Table`、`Absolute`、`InlineBlock`。
 
 > **HBox / VBox 是重点，单独一篇**：见 [hbox-vbox.md](hbox-vbox.md)。
 
@@ -34,6 +34,8 @@
 ---
 
 ## Region —— 区域布局（上下左右中）
+
+v16.2.0 起，纯 JS 可在 Region 布局中用 `panel.setRegionPosition('right')` 切换区域。分隔条方向随位置更新，原 iframe 和输入内容保留。需要按面板可用宽度换列或切换卡片时，参见[容器响应](responsive.md)。
 
 子面板用 `RegionPosition` 定位；**必须有一个 `Center`**（占满剩余）；左右用 `Width`、上下用 `Height`；`RegionSplit="true"` 加拖动分隔条；`Collapsed="true"` 初始折叠。
 

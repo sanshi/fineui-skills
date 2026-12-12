@@ -92,7 +92,7 @@ F.DatePicker().ID("dp2").Label("结束日期").CompareControl("dp1")
 ```javascript
 // 页面内 JS（C# 三模式通用），this 指向字段，返回 true 或错误字符串
 function passwordValidator() {
-    return $.trim(this.getValue()).length === 6 ? true : '密码必须为 6 个字符！';
+    return (this.getValue() || '').trim().length === 6 ? true : '密码必须为 6 个字符！';
 }
 ```
 ```csharp
@@ -172,6 +172,33 @@ F.ui.tbxUserName.markInvalid('用户名已被占用！');
 ```
 
 > Pro 还可弹框并聚焦：`Alert.Show(msg, "", tbxUserName.GetFocusReference(true, 200));`
+
+### v16.3.0 起，Core RazorForms 在字段上显示模型错误
+
+适用于使用 `[BindProperty]` 的 Core RazorForms 页面。假定 `SimpleForm1` 的输入框通过 `For="Input.CustomerCode"`、`For="Input.CreditLimit"` 绑定模型，按钮明确提交该表单。应用已有的业务校验可向同一份 `ModelState` 添加错误。
+
+```csharp
+protected void btnCheck_Click(object sender, EventArgs e)
+{
+    if (Input.CreditLimit < 0)
+    {
+        ModelState.AddModelError("Input.CreditLimit", "授信额度不能为负数。");
+    }
+
+    // 每次提交都登记。修正额度后，旧的额度提示会清除，仍有问题的客户编号继续提示。
+    SimpleForm1.ApplyModelErrors(ModelState, nameof(Input));
+    if (!ModelState.IsValid)
+    {
+        return;
+    }
+
+    labResult.Text = "验证通过";
+}
+```
+
+`ApplyModelErrors` 是 `FineUI.Core` 的 `FormBase` 扩展方法，限回发业务阶段调用，如 `Page_Load`、控件事件或本页 OnPost。仅登记显示范围，不重新验证、不修改模型状态、不执行保存。前缀必填，`""` 表示整份模型。未使用 `For` 的字段可传第三参 `new Dictionary<string, Field> { ["Input.CustomerCode"] = tbxCustomerCode }`，按完整模型键映射到同一表单的字段。
+
+响应前按最终模型状态刷新，范围内手工 `MarkInvalid` 的旧提示也可能被覆盖。无法定位、隐藏、禁用或不在当前可见页签的字段错误仍汇总弹窗，不自动展开或切页。若需要保留既有弹窗方式，维持原提交逻辑即可。用两个同时无效的字段测试，再逐项修复，核对错误提示的出现与清除。
 
 ## 四、重置表单
 

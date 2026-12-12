@@ -42,7 +42,7 @@ v16.1.1 起，仅为了保留本页 Url.Handler/OnPost/Parameter 不必添加该
 
 ## 1) F.js —— 纯前端
 
-默认引 `FineUI.css` + `FineUI_nojq.js`，占位 `<div>`，`F.ready` 内 `F.create`。
+以下 v16.4.0 示例使用 `FineUI.js` 全量包，页面无需额外加载 jQuery。假定 HTML 与 `FineUI.js`、`FineUI.css` 同级。若需要内置 jQuery，改用 `FineUI_jquery.js`。外部提供 jQuery 或维护旧版页面时见[脚本版本对照](client-resources.md)。
 
 ```html
 <!DOCTYPE html>
@@ -50,17 +50,21 @@ v16.1.1 起，仅为了保留本页 Url.Handler/OnPost/Parameter 不必添加该
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link href="FineUI.css" rel="stylesheet" />
+    <link href="themes/pure_black/theme.css" rel="stylesheet" />
 </head>
 <body>
     <div id="wrap1"></div>
 
-    <script src="FineUI_nojq.js"></script>
+    <script src="FineUI.js"></script>
+    <script src="lang/zh_CN.js"></script>
     <script>
-        F.init({ theme: 'pure_black', locale: 'zh_CN' });   // 可选：主题/语言
+        F.init({ theme: 'pure_black', language: 'zh_CN' });   // 可选：主题/语言
         F.ready(function () {
             F.create({
                 type: 'Button', text: '点击弹出对话框', renderTo: '#wrap1',
-                handler: function () { F.alert({ message: '你好 FineUI' }); }
+                handler: function () {
+                    F.alert({ message: '你好 FineUI' });
+                }
             });
         });
     </script>
@@ -267,7 +271,7 @@ public class HelloPage extends FineUIPageBase {
 }
 ```
 
-**共享母版**（PageManager 相当物在此）`templates/shared/layout.html`：唯一写 `html/head/body` 骨架的地方，`<f:styles>` 在 head 输出 CSS、`<f:scripts>` 在 body 末输出 `FineUI_nojq.js`、语言包与 `FineUIPageConfig` 非执行 JSON 数据块，由外部运行时读取配置并启动页面：
+**共享母版**（PageManager 相当物在此）`templates/shared/layout.html`：唯一写 `html/head/body` 骨架的地方，`<f:styles>` 在 head 输出 CSS、`<f:scripts>` 在 body 末按当前版本、`fineui.js-library` 和页面所需模块输出脚本、语言包与 `FineUIPageConfig` 非执行 JSON 数据块，由外部运行时读取配置并启动页面：
 
 ```html
 <!DOCTYPE html>

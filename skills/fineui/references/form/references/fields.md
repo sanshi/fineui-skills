@@ -52,6 +52,8 @@ F.TextBox().ID("tbxPwd").Label("密码").TextMode(TextMode.Password).Required(tr
 <f:text-area id="taDesc" label="描述" auto-grow-height="true" auto-grow-height-min="100" auto-grow-height-max="600"></f:text-area>
 ```
 
+v16.3.0 起，用 `input(event, text)` 立即获取键入、粘贴或删除后的文字，配合多选标签时见[正在编辑的查询词](dropdown-data.md)。v16.4.0 增加 [TextBox、TextArea 和 NumberBox 的清空与具名按钮](triggers.md)。
+
 ## NumberBox
 
 `MaxValue`/`MinValue`/`NoDecimal`/`NoNegative`/`DecimalPrecision`/`Increment`。
@@ -113,6 +115,8 @@ F.DatePicker().ID("dp1").Label("开始日期").Required(true).DateFormatString("
 ```
 
 ## DropDownList
+
+普通列表按下面的本地项写法创建。[自动补全与远程下拉](dropdown-data.md)介绍候选内容、网址请求、服务器分页、回显和换源。CheckBoxList、RadioButtonList 也支持 [ItemRendererFunction](../../datalist/references/items-data.md)。
 
 选项用 `ListItem`（Value 不能为空字符串）；`AutoSelectFirstItem`；也可 `DataSource` 绑定。
 

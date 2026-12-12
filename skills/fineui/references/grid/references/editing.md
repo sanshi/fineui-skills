@@ -6,14 +6,14 @@
 
 三步：① Grid 上开单元格编辑（`cellEditing` / `AllowCellEditing`）+ 点击次数；② 列上开 `editable` / 放 `<Editor>`；③ 编辑器控件（TextBox / DropDownList / NumberBox / DatePicker …）。
 
-启用单元格编辑时默认允许选中单格，只读表格默认关闭格选择。需要明确启用或关闭时，使用 `EnableCellSelection` / `enableCellSelection` / `enable-cell-selection`。`false` 会清空已选格和选区，编辑仍可继续。选格方式由 `CellSelectionMode` 决定，省略时为 `Single`。
+v16.4.0 起，启用单元格编辑的表格默认允许选中单格，只读表格默认关闭单元格选择。显式关闭 `EnableCellSelection`（JS `enableCellSelection`，Java `enable-cell-selection`）会清空选中格和选区，编辑仍可继续。企业版框选、剪贴板和填充见[单元格操作](cell-actions.md)。
 
 ### F.js
 
 ```javascript
 F.create({
     type: 'Grid', id: 'Grid1', isFluid: true, renderTo: '#wrap',
-    enableCellSelection: true, cellEditing: true, cellEditingClicks: 2,   // 2=双击进入编辑，1=单击
+    cellEditing: true, cellEditingClicks: 2,   // 2=双击进入编辑，1=单击
     columns: [
         { columnType: 'rownumberfield' },
         { text: '姓名', field: 'Name', editable: true, editor: { type: 'TextBox', required: true } },
@@ -123,8 +123,6 @@ F.create({
 ## 读取编辑后的数据（各栈 API 不同 —— 重点）
 
 > **新增/删除行**场景需在 Grid 上加 `IncludeMergedData="true"`（Core）/ `IncludeMergedData="true"`（Pro），回发才带“合并数据”。C# 端“合并数据”是 `JArray`，每行是 `{ "values": { 列名: 值 } }`。
-
-启用单元格编辑时默认允许选中单格，只读表格默认关闭格选择。需要明确启用或关闭时，使用 `EnableCellSelection` / `enableCellSelection` / `enable-cell-selection`。`false` 会清空已选格和选区，编辑仍可继续。选格方式由 `CellSelectionMode` 决定，省略时为 `Single`。
 
 ### F.js —— 方法 `getModifiedData()`
 

@@ -2,7 +2,7 @@
 
 各写法并列，概念相同、属性名不同；每段为最小代码。
 
-> 列定义属于**前台写法**：**Core-RazorForms 与 Core-RazorPages 的列标签完全一致**（都是 TagHelper），故本文合称 **Core-TagHelper**。两者的差异在数据初始化/事件（见 [selection.md](selection.md) 与 SKILL.md 约束 5、6），与列定义无关。**Java 列标签 = Core 标签转 kebab-case**（`<f:render-field>` / `<f:row-number-field>` / `<f:render-check-field>`），结构与 Core-TagHelper 完全一致，故下文只在末尾追加一段 Java 块，不重复其余。
+> 列定义属于**前台写法**：**Core-RazorForms 与 Core-RazorPages 的列标签完全一致**（都是 TagHelper），故本文合称 **Core-TagHelper**。两者的差异在数据初始化/事件（见[行选择与回发](selection.md)和[表格分类](../overview.md)），与列定义无关。**Java 的常用列标签使用 kebab-case**（`<f:render-field>` / `<f:row-number-field>` / `<f:render-check-field>`），具体属性以同版 Java 声明为准，文末单列 Java 写法。
 
 ## 列类型一览
 
@@ -168,7 +168,7 @@ F.RenderField().HeaderText("状态").DataField("Status").RendererFunction("rende
 </script>
 ```
 
-> **安全**：渲染函数返回的字符串会作为 HTML 插入单元格，函数内需自行保证内容可信、对不可信数据做转义（见 SKILL.md 约束 3）。
+> **安全**：渲染函数返回的字符串会作为 HTML 插入单元格，函数内需自行保证内容可信、对不可信数据做转义（见[可信 HTML](../../foundation/references/rawhtml.md)）。
 
 ---
 

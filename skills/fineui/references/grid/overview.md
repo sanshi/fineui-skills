@@ -19,6 +19,10 @@
 >
 > **FineUI.Java 是 Core-RazorForms 的「孪生栈」**：同样「标签式有状态服务端组件 + `Page_Load`/`isPostBack()` + 控件字段 + `xxx_Click`/事件处理器」，后台 API 与状态恢复存在差异——标签/属性全 **kebab-case**（`<f:grid>`/`<f:render-field data-field=…>`），页面类用 Java Bean setter/getter（`Grid1.setDataSource(...); Grid1.dataBind();`），处理器**返回 `void`**（纯 JSON 增量回发，无需 `UIHelper.Result()`）。四栈共享 F.js 控件 API、渲染函数和监听器；请求接线仍按产品与开发模式适配。Core RazorForms 的控件交互必须由本页的后台事件处理，不能让原生 MVC/RazorPages UI 接口替换本页表格结构。详见 `基础`。
 
+## 判断版次
+
+服务端项目先核对版次。普通编辑、锁列、行扩展、延迟渲染可使用社区版；网址数据源、过滤、行列移动、行分组、大数据和 v16.4.0 框选等功能需企业版。纯 JS 按交付包核对。基本选择和编辑不必引入剪贴板功能，具体模块见[客户端资源](../foundation/references/client-resources.md)。
+
 ## 何时使用（When to Use）
 
 - 展示表格数据，配置列（文本/数字/日期/格式化/自定义渲染）
@@ -143,7 +147,7 @@ public class Grid extends FineUIPageBase {
 
 ## 参考文档（Documentation Reference Files）
 
-> 表格是最复杂组件，按功能分类拆成 13 个参考文件。**按需求只读相关的那几篇**，不必全读。
+> 按当前任务选读下表中的参考文件。
 
 **基础（数据 / 列 / 分页 / 选择 / 编辑）**
 
@@ -152,7 +156,10 @@ public class Grid extends FineUIPageBase {
 | [references/columns.md](references/columns.md) | 列定义、列类型、格式化（日期/数字）、自定义渲染、固定列 |
 | [references/data-loading.md](references/data-loading.md) | 内存分页 / 数据库分页、翻页事件回发、RecordCount |
 | [references/editing.md](references/editing.md) | 单元格编辑、列编辑器、读取编辑数据（各栈 API 差异） |
-| [references/selection.md](references/selection.md) | 行选择：复选框多选/单选、默认选中、读取与设置选中行 |
+| [行格并用和剪贴板](references/cell-actions.md) | v16.4.0 起支持选区读取、统计、行列头、复制、粘贴、剪切、填充和右键菜单 |
+| [原生 Excel 下载](references/excel-export.md) | Core / Java 企业版，v16.3.1 起的列选择、工作簿类型、引擎和限额 |
+| [按宽度切换卡片](../layout/references/responsive.md) | v16.3.0 起按 Grid 自身宽度判断，显式清空的行为 |
+| [references/selection.md](references/selection.md) | 复选框多选/单选、读取与设置选中行、正文 checkfieldchange |
 | [references/paging-toolbar.md](references/paging-toolbar.md) | 分页工具栏、页大小选择器、窄屏简洁分页、全局配置 |
 
 **数据处理（排序 / 合计 / 过滤 / 分组 / 树）**
@@ -176,7 +183,7 @@ public class Grid extends FineUIPageBase {
 
 ## 概念 → 各写法属性名对照（Key Options at a Glance）
 
-> Core-RazorForms 与 Core-RazorPages 共用同一套 TagHelper 属性（下表 "Core-TagHelper" 列），差异在数据初始化/事件（见约束 5、6 与 selection.md）。**Java 列单列，属性名 = Core-TagHelper 名转 kebab-case**（属性「值」如 `Int`/`Date` 仍保持 PascalCase）。
+> Core-RazorForms 与 Core-RazorPages 共用同一套 TagHelper 属性（下表 "Core-TagHelper" 列），差异在数据初始化/事件（见[行选择与回发](references/selection.md)）。**Java 标签属性使用 kebab-case，以同版 Java 声明为准**（属性「值」如 `Int`/`Date` 仍保持 PascalCase）。
 
 | 概念 | F.js | Pro (WebForms) | Core-MVC (Fluent API) | Core-TagHelper | Java (Thymeleaf 方言) |
 |------|------|----------------|------------------------|----------------|------------------------|
@@ -219,7 +226,7 @@ public class Grid extends FineUIPageBase {
 9. **三个"分组/层级"概念别混**：**多表头**（列的分组，`GroupField`，[header.md](references/header.md)）≠ **行分组**（数据行按字段分组，`EnableRowGroup`，[row-group.md](references/row-group.md)）≠ **树表格**（行父子层级，`EnableTree`，[tree-grid.md](references/tree-grid.md)）。用户说"分组"时先确认是哪一种。
 10. **F.js 嵌套配置 vs .NET 拍平属性**：多个高级功能 F.js 把选项收进一个对象（`tree:{...}`/`rowGroup:{...}`/`rowExpander:{...}`/`filter:{...}`），而 Pro/Core 拍平成一堆独立属性（`EnableTree`/`TreeColumn`/...）。转写时注意这种结构差异。
 11. **行事件 EventArgs 类名按栈不同**：同一行事件，Pro 与 RazorForms 的参数类名不一样（如行命令 Pro `GridCommandEventArgs` / RazorForms `GridRowCommandEventArgs`）。**Java 的类名与 Core 又不完全一致**：行命令用 `GridCommandEventArgs`（同 Pro），行单击/双击用 `GridRowEventArgs`，行数据绑定用 `GridRowDataBoundEventArgs`，翻页 `GridPageEventArgs`、排序 `GridSortEventArgs`（getter 取值，如 `e.getRowIndex()`/`e.getCommandName()`）。详见 [row-features.md](references/row-features.md)，别照抄错。
-12. **合并/拖拽无服务端属性**：单元格合并（`mergeCells`/`mergeColumns`）、行拖拽（`moveRowUp` 等）都是客户端方法；列/行顺序持久化使用 `F.customEvent` + `Page_CustomEvent`，结构化参数传 JSON 对象/数组。详见 [advanced.md](references/advanced.md)。
+12. **移动和保存分开处理**。企业版手柄拖动设置 `EnableRowMove`，列移动设置 `EnableColumnMove`。客户端移动后按稳定 ID 提交，Pro、Core RazorForms 和 Java 可用 `F.customEvent`，MVC 和 RazorPages 用各自的 Action 或 Handler。见[高级功能](references/advanced.md)。
 13. **行命令统一用 `RenderField.Commands`**：Pro、Core 三种模式与 Java 都使用列命令配置；`Command` 只属于 `RenderField`。MVC 用 `.Commands(new GridCommand { CommandName = "Edit", Text = "编辑" })`，RazorPages/RazorForms 用 `<Commands><f:Command ... /></Commands>`。客户端附加逻辑监听 Grid 的 `rowcommand`；Core RazorForms、Java 和 Pro 可声明后台 `OnRowCommand`，原生模式调用明确的 Action/Handler，不恢复 Core RazorForms 的控件状态。
 
 ## 官方资源（Official Resources）
@@ -228,5 +235,5 @@ public class Grid extends FineUIPageBase {
   - JS：https://fineui.com/js/api/（`FineUI.Grid` / `FineUI.GridColumn`）
   - Pro：https://fineui.com/pro/api/
   - Core：https://fineui.com/core/api/
-- **FineUI.Java**：控件属性语义与 Core 一致（属性名 kebab-case、属性值同 Core），客户端 F.js API 与 JS 端完全相同；查属性时先看 Core API 再按命名约定转 kebab-case。
+- **FineUI.Java** 的标签属性使用 kebab-case。先查同版 Java 示例或 API，再核对后台方法、事件参数及适用版次。
 - 官网示例库与文档见 https://www.fineui.com/

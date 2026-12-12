@@ -35,6 +35,10 @@ F.create({ type: 'Window', id: 'Window1', title: '窗体', width: 650, height: 3
 
 ## 二、iframe 窗口（编辑弹窗最常用）
 
+v16.2.0 起，`ClearIFrameAfterClose` 默认 `true`，隐藏后清空，重开时加载。显式设为 `false`（JS `clearIFrameAfterClose: false`，Java `clear-iframe-after-close="false"`）时，无参 `show()` 保留输入和滚动位置。切换客户时显式传入新地址，避免沿用上一条记录。
+
+纯 JS 的右侧抽屉可在创建时设 `resizable: true, resizeHandles: 'w'`，拖左边缘改变宽度并保留右边界。默认手柄为 `'e,s,se'`。标题栏自定义工具可用 `CustomToolAhead=true` 排到系统工具之前。
+
 窗口内容是另一个页面。`EnableIFrame=true` + iframe url（可在打开时动态指定）。
 
 ```javascript

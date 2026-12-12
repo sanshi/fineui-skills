@@ -83,4 +83,4 @@ public class ButtonClick extends FineUIPageBase {
 ## 官方资源（Official Resources）
 
 - 在线 API：JS https://fineui.com/js/api/ · Pro https://fineui.com/pro/api/ · Core https://fineui.com/core/api/
-- **FineUI.Java**：控件属性 kebab-case、值同 Core，客户端 F.js API（`F.ui.btn.*`）与 JS 端完全相同；查属性时参考 Core API 再按命名约定转 kebab-case。
+- **FineUI.Java** 的标签属性使用 kebab-case。先查同版 Java 示例或 API，再核对后台方法、事件参数及适用版次。

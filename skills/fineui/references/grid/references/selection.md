@@ -4,6 +4,10 @@
 
 > 选择涉及**数据初始化与事件**，因此 **RazorForms 与 RazorPages 在此有真实差异**（不像列定义那样一致）：RazorForms 走后台 `Page_Load`，RazorPages 走标签内联 + `OnPost`。下文分别给出。
 
+## 行和单元格分开选择
+
+v16.4.0 起，`EnableRowSelection`（JS `enableRowSelection`，Java `enable-row-selection`）未设置时默认启用。设为 `false` 会清除跨页记录及复选列，点击与编辑仍可执行。旧 `ShowSelectedRow=false` 的兼容行为也会关闭选择。只允许通过复选框选行用 `EnableCheckBoxSelect=true` 加 `CheckBoxSelectOnly=true`。单格、框选与行勾选可并用，详见[选区与剪贴板](cell-actions.md)和[旧代码迁移](../../upgrade/references/v16.4.md)。
+
 ## 两个易混概念（务必区分）
 
 | | 作用 | 属性 |
@@ -14,6 +18,8 @@
 本文只讲前者。
 
 清空全部行和单元格使用 `ClearSelection()` / `clearSelection()`；真实后台控件的本轮读取也立即为空。跨页、不可选旧选择及旧复数入口迁移见[统一清空选择](../../form/references/clear-selection.md)。
+
+v16.3.0 起，普通表格可监听 `checkfieldchange(event, rowId, columnId, checked)` 获取用户切换正文复选框或开关后的值。程序赋值不会重复触发，启用单元格编辑时监听 `afteredit`。操作行选择复选框仍用 `rowselect/rowdeselect`。
 
 ## 选择模式
 
@@ -181,12 +187,12 @@ public void Button1_Click(Object sender, EventArgs e) {
 <!-- 页面内 JS：收集选中行 -->
 <script>
     function getGridSelectedRows() {
-        var result = [], grid = F.ui.Grid1;
-        $.each(grid.getSelectedRows(true), function (i, item) {
-            // item = { id, text, values: { 字段: 值, ... } }
-            result.push([item.id, item.text, item.values.Gender, item.values.Major]);
-        });
-        return F.toJSON(result);
+        // 完整行数据仅包含当前页，跨页业务请提交稳定行 ID。
+        const rows = F.ui.Grid1.getSelectedRows(true);
+        const result = rows.map(item => [
+            item.id, item.text, item.values.Gender, item.values.Major
+        ]);
+        return JSON.stringify(result);
     }
 </script>
 ```
@@ -276,4 +282,4 @@ public IActionResult Grid1_RowSelect(string rowId, string rowText, int rowIndex,
 ## See also
 
 - [columns.md](columns.md)：布尔展示列（`checkboxfield` / `RenderCheckField`）与整行选择的区别
-- SKILL.md 约束 5、6：Core 三模式数据初始化差异、RazorForms 与 RazorPages 的后台模型差异
+- [表格分类](../overview.md)介绍 Core 三种模式的数据初始化方式及后台模型差异。

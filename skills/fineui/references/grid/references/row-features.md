@@ -68,11 +68,30 @@ F.RenderField().RenderAsRowExpander(true).RendererFunction("renderExpander")   /
     </Commands>
 </f:RenderField>
 ```
+纯 JS 用 `idField: 'Id'` 指定行主键，在操作列设置 `renderer: renderEditLink`。Core MVC 和 RazorPages 可设置 `DataIDField` 和列的 `RendererFunction`。下例使用 `Grid1` 和启用了 iframe 的 `Window1`，编辑页地址按项目调整。纯 JS 若用 `F.ready` 创建表格，先注册创建控件的回调，再注册下方的点击委托。两个回调按注册顺序执行，提前绑定时会找不到表格。
+
 ```javascript
-// F.js / Core-MVC / RazorPages —— renderer 返回带 class 的链接，点击调 Window.show
-{ text: '窗口列', field: 'Id', renderer: function (v, params) { return '<a class="mywindowfield">编辑</a>'; } }
-// 页面 JS：$(grid.el).on('click', 'a.mywindowfield', function(){ F.ui.Window1.show(url, title); });
+function renderEditLink() {
+    return '<a href="#" class="edit-record">编辑</a>';
+}
+
+F.ready(function () {
+    const grid = F('Grid1');
+
+    // 分页或重绑会替换行节点。在表格上只注册一次，点击时再取当前行。
+    grid.el.on('click', 'a.edit-record', function (event) {
+        event.preventDefault();
+        const row = grid.getRowData(this.closest('.f-grid-row'));
+        if (row) {
+            const url = 'edit.html?id=' + encodeURIComponent(row.id);
+            F('Window1').show(url, '编辑');
+        }
+    });
+});
 ```
+
+例如点击编号 `00105` 的“编辑”，窗体应打开 `edit.html?id=00105`。服务端编辑页需要重新检查该记录的访问权限，纯 JS 演示使用静态页和本地数据。
+
 ```html
 <!-- FineUI.Java（Thymeleaf 方言）—— 同 RazorForms：命令列 + Window 绑定（url 字段以逗号列出，无下划线前缀） -->
 <f:render-field header-text="窗口列">
@@ -90,17 +109,28 @@ F.RenderField().RenderAsRowExpander(true).RendererFunction("renderExpander")   /
 
 ```csharp
 // Pro —— 注意 GridRowClickEventArgs
-protected void Grid1_RowDoubleClick(object sender, GridRowClickEventArgs e) {
+protected void Grid1_RowDoubleClick(object sender, GridRowClickEventArgs e)
+{
+    // DataKeyNames="Id,Name" 的第一项为主键，显示名由编辑页按主键查询。
     object[] keys = Grid1.DataKeys[e.RowIndex];
-    PageContext.RegisterStartupScript(GetEditUrl(keys[0], keys[1]));
+    string id = System.Web.HttpUtility.UrlEncode(Convert.ToString(keys[0]));
+    string url = "grid_iframe_window.aspx?id=" + id;
+    PageContext.RegisterStartupScript(Window1.GetShowReference(url, "编辑"));
 }
 // RazorForms 同名事件但参数是 GridRowEventArgs：Grid1_RowDoubleClick(object sender, GridRowEventArgs e)
 ```
 ```java
-// FineUI.Java —— <f:grid data-key-names="Id,Name" on-row-double-click="Grid1_RowDoubleClick">；参数 GridRowEventArgs
+// Java 表格配置 data-key-names="Id,Name" 和 on-row-double-click="Grid1_RowDoubleClick"。
+// 需要导入 java.util.List、java.net.URLEncoder 和 java.nio.charset.StandardCharsets。
 public void Grid1_RowDoubleClick(Object sender, GridRowEventArgs e) {
-    Object[] keys = Grid1.getDataKeys().get(e.getRowIndex());   // keys[0]=Id, keys[1]=Name
-    // 窗体通信在被弹页面类里用 ActiveWindow.hidePostBack() / hideRefresh() / hideInvokeFunction("removeActiveTab")
+    int index = e.getRowIndex();
+    List<Object[]> keys = Grid1.getDataKeys();
+    if (index < 0 || index >= keys.size()) {
+        return;
+    }
+
+    String id = URLEncoder.encode(String.valueOf(keys.get(index)[0]), StandardCharsets.UTF_8);
+    Window1.show("/grid/iframe-window?id=" + id, "编辑");
 }
 ```
 
@@ -209,14 +239,28 @@ Core RazorForms 与 Java 的普通无字段行命令列不用为回发设置 `Co
 
 ## 4. 行事件（单击 / 双击 / 选中）
 
-```javascript
-// F.js
-listeners: {
-    rowclick:    function (event, rowId) { var d = this.getRowData(rowId); },
-    rowdblclick: function (event, rowId) { },
-    rowselect:   function (event, rowId) { }
+v16.4.0 起，`rowclick`、`rowdblclick`、`rowselect` 和 `rowdeselect` 都可读第四参 `columnId`。Pro 和 Core RazorForms 使用事件的 `e.ColumnID`，Java 使用 `e.getColumnID()`。程序选行可能没有列 ID。可直接判断本次点击，不依赖是否启用格选择。
+
+```js
+function onGrid1RowClick(event, rowId, rowIndex, columnId) {
+    if (columnId === 'Amount') {
+        showAmountDetails(rowId);
+    }
 }
 ```
+
+兼容 v16.3.x 时，行事件没有第四个参数 `columnId`。只需判断用户是否点击金额列时，给列设置 `ColumnID="Amount"`，普通平面表格可在客户端 `rowclick` 中检查实际点击目标。两个同名函数按目标版本二选一，`showAmountDetails` 是页面提供的业务函数。
+
+```js
+function onGrid1RowClick(event, rowId) {
+    const amountCell = this.getCellEl(rowId, 'Amount')[0];
+    if (amountCell && event.target instanceof Node && amountCell.contains(event.target)) {
+        showAmountDetails(rowId);
+    }
+}
+```
+
+若需要将该动作提交后台，可改用明确的行命令，或在适用模式使用一次自定义回发，避免再为同一操作开启后台行单击。`SelectedCell` 只用于读取选择状态。
 
 **C# 事件参数类型按栈不同（重点）：**
 
@@ -245,9 +289,9 @@ public IActionResult Grid1_RowSelect(string rowId, string rowText, int rowIndex,
 public void Grid1_RowClick(Object sender, GridRowEventArgs e) {
     int rowIndex = e.getRowIndex();
     Object[] keys = Grid1.getDataKeys().get(rowIndex);
-    String[] selectedCell = Grid1.getSelectedCell();   // [rowId, columnId]，可取当前单元格所在列
+    String columnId = e.getColumnID();   // v16.4.0 起可读本次点击列，旧版请移除此行及下方列信息。
     Notify notify = new Notify();
-    notify.setMessage("单击第 " + (rowIndex + 1) + " 行，ID：" + keys[0]);
+    notify.setMessage("单击第 " + (rowIndex + 1) + " 行，ID：" + keys[0] + "，列：" + columnId);
     notify.show();
 }
 ```
