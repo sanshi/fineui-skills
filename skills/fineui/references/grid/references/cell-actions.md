@@ -17,7 +17,7 @@ v16.4.0 起，**行选择**决定批量操作处理哪些记录，**当前格**�
 
 ## 可运行的行格并用示例
 
-在已初始化的纯 JS 页面放置 `<div id="orders"></div>`，使用全量包或先加载基础 Grid 和 `grid.cellactions`。勾选一行，再点金额列头空白，应保留 1 条记录，选中 3 格，2 个数值合计 240、平均 120。
+在已初始化的纯 JS 页面放置 `<div id="orders"></div>`，使用全量包或依次加载 `shared`、`grid` 和 `grid.cellselection`。勾选一行，再点金额列头空白，应保留 1 条记录，选中 3 格，2 个数值合计 240、平均 120。
 
 ```js
 F.ready(function () {
@@ -73,7 +73,7 @@ F.ready(function () {
 
 ## 复制、剪切、粘贴和填充
 
-在创建表格时按需开启，以下操作开关默认均关闭。写入还要开启 `AllowCellEditing`（JS `cellEditing`）并配置列编辑器。手工分包时另见[客户端资源](../../foundation/references/client-resources.md)。
+在创建表格时按需开启，以下操作开关默认均关闭。写入还要开启 `AllowCellEditing`（JS `cellEditing`）并配置列编辑器。仅复制需要 `grid.cellselection`，无需编辑器。剪切、粘贴和填充在选区及 `grid.celleditor` 之后再加载 `grid.cellselection.edit`。即使没有开启粘贴，向下填充和拖动填充柄也需要这个包。服务端登记和纯 JS 引用示例见[客户端资源](../../foundation/references/client-resources.md)。
 
 | 服务端 / JS | 前提和结果 |
 | --- | --- |

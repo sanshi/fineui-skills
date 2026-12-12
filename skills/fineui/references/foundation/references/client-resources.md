@@ -30,7 +30,13 @@ Java 在页面类中调用对应方法。
 getPageManager().requireModules(ClientModule.GridCellEditor, ClientModule.Calendar);
 ```
 
-以上两种写法都会带入基础 Grid。若还要框选、粘贴，再登记企业模块 `ClientModule.GridCellActions`。服务端社区版不要主动登记企业模块。开发环境与发布环境都要验证，尤其是页面之前从未创建过 Grid 的场景。
+以上两种写法都会带入基础 Grid。企业版页面中，如果表格由业务脚本创建，按脚本需要的能力登记模块。服务端直接声明的 Grid 会根据配置自动加载。
+
+- 只用单格高亮时登记 `ClientModule.Grid`。需要框选、复制、选区统计或自定义正文菜单时，登记 `ClientModule.GridCellSelection`。
+- 需要单元格编辑和复制时，同时登记 `ClientModule.GridCellEditor` 和 `ClientModule.GridCellSelection`，无需选区编辑包。
+- 需要剪切、粘贴或填充时，Pro、Core 调用 `PageManager.Instance.RequireModules(ClientModule.GridCellSelectionEdit);`，Java 调用 `getPageManager().requireModules(ClientModule.GridCellSelectionEdit);`。一次登记就会带入基础表格、选区和编辑器。单格粘贴也使用此模块。
+
+社区版不支持这两个选区模块。开发环境与发布环境都要验证，尤其是页面之前从未创建过 Grid 的场景。
 
 | 需要的能力 | `ClientModule` 枚举成员 | 纯 JS 分包名 |
 | --- | --- | --- |
@@ -41,7 +47,8 @@ getPageManager().requireModules(ClientModule.GridCellEditor, ClientModule.Calend
 | 锁列、行扩展、延迟渲染 | `GridColumnLock`、`GridRowExpander`、`GridDelayRender` | `grid.columnlock`、`grid.rowexpander`、`grid.delayrender` |
 | 远程下拉候选（企业版） | `DropDownListDataUrl` | `form.dropdownlist.dataurl` |
 | Grid 网址数据源、过滤（企业版） | `GridDataUrl`、`GridFilter` | `grid.dataurl`、`grid.filter` |
-| 选区、剪贴板、单元格菜单（企业版） | `GridCellActions` | `grid.cellactions` |
+| 选区、统计、复制、单元格菜单（企业版） | `GridCellSelection` | `grid.cellselection` |
+| 剪切、粘贴、填充、整批撤销和重做（企业版） | `GridCellSelectionEdit` | `grid.cellselection.edit` |
 | 行移动、列移动（企业版） | `GridRowMove`、`GridColumnMove` | `grid.rowmove`、`grid.columnmove` |
 | 行分组、大数据（企业版） | `GridRowGroup`、`GridBigData` | `grid.rowgroup`、`grid.bigdata` |
 
@@ -57,7 +64,8 @@ getPageManager().requireModules(ClientModule.GridCellEditor, ClientModule.Calend
 <script src="parts/FineUI.part.grid.celleditor.js"></script>
 ```
 
-- `grid.*` 扩展先加载 `grid`，共用其样式。只读框选和复制在基础表格上加 `grid.cellactions` 即可。剪切、粘贴和填充还需要 `grid.celleditor`。
+- `grid.*` 扩展共用 `grid` 样式。只读框选和复制在基础表格后引用 `parts/FineUI.part.grid.cellselection.js`，可省去编辑器。
+- 剪切、粘贴和填充可在上面可编辑表格的引用之后依次添加 `parts/FineUI.part.grid.cellselection.js`、`parts/FineUI.part.grid.cellselection.edit.js`。手工引用时，浏览器不会自动补齐依赖。
 - 日期编辑器另加 `parts/FineUI.part.form.calendar.css` 和 `parts/FineUI.part.form.calendar.js`。DataList、上传及远程下拉复用基础样式。所有依赖应在创建控件前就绪。
 - [Chart](../../chart/overview.md) 和 [HtmlEditor](../../form/references/html-editor.md) 保留各自的专用资源。核对 CSS 引用的图片、字体及自定义主题路径。
 
