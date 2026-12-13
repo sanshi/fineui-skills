@@ -46,17 +46,17 @@ Java 对应的标签如下。
 <f:TextBox ID="tbxBill" Label="申请单号" AutoShowClearIcon="true">
     <Triggers>
         <f:Trigger Name="Verify" Position="Left" IconFont="Check" ToolTip="校验单号"
-            ClickHandler="checkBill" OnClick="tbxBill_Verify_Click"></f:Trigger>
+            ClickHandler="onCheckBillClick" OnClick="tbxBill_Verify_Click"></f:Trigger>
         <f:Trigger Name="Details" IconFont="List" ToolTip="查看明细"
-            ClickHandler="checkBill" OnClick="tbxBill_Details_Click"></f:Trigger>
+            ClickHandler="onCheckBillClick" OnClick="tbxBill_Details_Click"></f:Trigger>
     </Triggers>
 </f:TextBox>
 ```
 
-将具名函数放在页面的脚本区。留空点击不回发，输入单号后只触发对应按钮的事件。
+将具名函数放在页面的脚本区。点击回调以 `on` 开头，首参写为 `event`。需要区分按钮时，用第二个参数 `trigger` 读取按钮名称。留空点击不回发，输入单号后只触发对应按钮的事件。
 
 ```js
-function checkBill(event, trigger) {
+function onCheckBillClick(event, trigger) {
     if (!this.getValue().trim()) {
         F.alert('请填写申请单号');
         return false;
@@ -65,27 +65,31 @@ function checkBill(event, trigger) {
 }
 ```
 
-- Core RazorForms 和 Pro 后台分别实现 `protected void tbxBill_Verify_Click(object sender, TriggerClickEventArgs e)` 和 `tbxBill_Details_Click`。从 `tbxBill.Text` 读单号，从 `e.TriggerName` 读名称。Java 使用 `<f:triggers>` 中的 `<f:trigger name="Verify" icon-font="Check" tool-tip="校验单号" click-handler="checkBill" on-click="tbxBill_Verify_Click">` 配对标签，后台为 `public void tbxBill_Verify_Click(Object sender, TriggerClickEventArgs e)`，读取 `tbxBill.getText()`、`e.getTriggerName()`。后台仍需检查访问权限。
-- MVC 给宿主配置 `.Name("tbxBill")`，使用 `.Triggers(F.Trigger().Name("Verify").IconFont(IconFont.Check).ClickHandler("checkBill").OnClick(Url.Action("tbxBill_Verify_Click")).OnClickFields("tbxBill"))`。RazorPages 在对应触发按钮使用 `OnClick="@Url.Handler("tbxBill_Verify_Click")" OnClickFields="tbxBill"`，由 `OnPostTbxBill_Verify_Click` 接收。
-- 纯 JS 将下例作为 `TextBox` 的创建配置。`handler(event, trigger)` 的 `this` 指向宿主，`trigger.name` 为当前按钮名。留空时提示输入，填入 `A105` 后点击校验按钮应显示“已填写申请单号”。示例只检查非空。
+- Core RazorForms 和 Pro 后台分别实现 `protected void tbxBill_Verify_Click(object sender, TriggerClickEventArgs e)` 和 `tbxBill_Details_Click`。从 `tbxBill.Text` 读单号，从 `e.TriggerName` 读名称。Java 使用 `<f:triggers>` 中的 `<f:trigger name="Verify" icon-font="Check" tool-tip="校验单号" click-handler="onCheckBillClick" on-click="tbxBill_Verify_Click">` 配对标签，后台为 `public void tbxBill_Verify_Click(Object sender, TriggerClickEventArgs e)`，读取 `tbxBill.getText()`、`e.getTriggerName()`。后台仍需检查访问权限。
+- MVC 给宿主配置 `.Name("tbxBill")`，使用 `.Triggers(F.Trigger().Name("Verify").IconFont(IconFont.Check).ClickHandler("onCheckBillClick").OnClick(Url.Action("tbxBill_Verify_Click")).OnClickFields("tbxBill"))`。RazorPages 在对应触发按钮使用 `OnClick="@Url.Handler("tbxBill_Verify_Click")" OnClickFields="tbxBill"`，由 `OnPostTbxBill_Verify_Click` 接收。
+- 纯 JS 将下例中的 `billField` 放入表单的 `items` 数组。将具名函数直接赋给 `handler`，函数中的 `this` 指向输入框，`trigger.name` 是当前按钮名。留空时提示输入，填入 `A105` 后点击校验按钮显示“已填写申请单号”。示例只检查非空。
 
 ```js
-{
-    clearIcon: true,
-    triggers: [
-        {
-            name: 'Verify',
-            position: 'left',
-            iconFont: 'f-iconfont-check',
-            tooltip: '校验单号',
-            handler: function (event, trigger) {
-                if (checkBill.call(this, event, trigger)) {
-                    F.alert('已填写申请单号');
-                }
-            }
-        }
-    ]
+function onBillClick(event, trigger) {
+    if (!this.getValue().trim()) {
+        F.alert('请填写申请单号');
+        return false;
+    }
+    F.alert('已填写申请单号');
 }
+
+const billField = {
+    type: 'TextBox',
+    fieldLabel: '申请单号',
+    clearIcon: true,
+    triggers: [{
+        name: 'Verify',
+        position: 'left',
+        iconFont: 'f-iconfont-check',
+        tooltip: '校验单号',
+        handler: onBillClick
+    }]
+};
 ```
 
 ## 名称和运行时控制
