@@ -71,6 +71,21 @@ F.ready(function () {
 }
 ```
 
+## 回发时切换强制选择
+
+Core MVC 和 RazorPages 从 v16.4.0 起可在回发处理方法中调用 `ForceSelection(bool)`。传入 `false` 允许可编辑的下拉列表接收自由输入，传入 `true` 要求后续输入从候选项中选择。单独调用这个方法会保留当前选择。
+
+例如，企业版的客户下拉列表 `ddlCustomer` 已选中编号 `C00308`。切换到分公司时，先恢复强制选择，再设置远程地址。若新来源也包含该编号，输入框会显示新来源返回的客户名称。
+
+```csharp
+var customer = UIHelper.DropDownList("ddlCustomer");
+customer.ForceSelection(true);
+customer.DataUrl(Url.Content("~/DropDownList/DataUrlData?source=second"));
+return UIHelper.Result();
+```
+
+RazorForms 直接设置 `ddlCustomer.ForceSelection = true;` 和 `ddlCustomer.DataUrl`。Java 对应 `ddlCustomer.setForceSelection(true)` 和 `ddlCustomer.setDataUrl(url)`。
+
 ## 换源和故障排查
 
 1. 默认不分页，`PageSize` 默认 50 且须为正数，`MinQueryLength` 默认 0。上例输入“海”不查询，输入“海光”后应只发起一次候选查询。快速连续输入时，迟到响应不应替换新结果。
