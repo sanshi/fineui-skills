@@ -77,6 +77,7 @@ npx skills update
 - [v16.2.0](skills/fineui/references/upgrade/references/v16.2.md) 涵盖编辑器、jQuery UI、表格数据键、iframe 重开，也包含 v16.1.2 的签名和精度变化。
 - [v16.3.0 与 v16.3.1](skills/fineui/references/upgrade/references/v16.3.md) 区分 jQuery 可选、展示列表点击、卡片阈值和原生 Excel 导出列迁移。
 - [升级到 v16.4.0](skills/fineui/references/upgrade/references/v16.4.md) 说明如何更新全量脚本和语言包、为动态控件加载分包、保留行勾选、配置单元格选择，以及读取本次点击的列。
+- [触发器清空图标迁移](skills/fineui/references/upgrade/references/triggerbox-clear.md) 对照 `TriggerBoxClearIcon` 和 `TwinTriggerBoxClearIcon`，处理重复的 ×、取消搜索和一次点击多次查询。
 
 例如可以要求助手“检查这个 v16.2.0 项目升级到 v16.4.0 的影响，按文件列出要修改的代码、可暂留的兼容写法和验证步骤。重点检查依赖 jQuery 的页面，以及隐藏选中底色但需要保留勾选的表格。”
 

@@ -11,10 +11,11 @@
 | v16.1.0、v16.1.1 | [模式与 API 迁移](references/v16.1.md)，JSON、CSP、生命周期、参数下标、分页数组及清空选择 |
 | v16.1.2、v16.2.0 | [签名、精度与编辑器](references/v16.2.md)，隐藏属性、行分组、列 ID、旧插件、iframe 和数据键 |
 | v16.3.0、v16.3.1 | [jQuery 可选、列表事件、响应式布局和导出](references/v16.3.md)。只从 v16.3.0 升到 v16.3.1 时先核对 Excel 列集合 |
-| v16.4.0 | [脚本改名、分包、行选择和格选择](references/v16.4.md)，含搜索词、按业务意图选择的替代写法、签名与回归步骤 |
+| v16.4.0 | [脚本改名、分包、行选择和格选择](references/v16.4.md)，另见[单、双触发器的清空图标迁移](references/triggerbox-clear.md) |
 
 **升级到 v16.4.0 时如何选读**
 
+- 搜索框或触发器输入框开启了自动清空时，先区分仅清空文字和清空后还要取消搜索两种情况。按 [TriggerBoxClearIcon 与 TwinTriggerBoxClearIcon](references/triggerbox-clear.md) 核对旧图标、事件和回发次数。
 - 从 v16.3.1 升级，直接看 [v16.4.0 升级指南](references/v16.4.md)。使用 v16.3.0 的项目还要检查 [Excel 导出列迁移](references/v16.3.md)。
 - 从 v16.2.0 升级，先检查 [v16.3.x](references/v16.3.md) 的列表事件、卡片阈值和导出，再按 [v16.4.0](references/v16.4.md) 的文件名和配置更新资源。无需安装中间版本。
 - 从 v16.1.1 升级，先检查 [v16.1.2 和 v16.2.0](references/v16.2.md) 的变更，再按上一条继续。

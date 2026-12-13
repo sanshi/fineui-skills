@@ -14,7 +14,7 @@ metadata:
 
 1. 从项目的包、依赖声明或运行资源确认**准确版本**；缺少证据时询问用户或说明版本未确定。技能版本以本文件顶部的 `metadata.version` 为准，官网在线文档只提供当前版本。项目版本不一致时，不把当前文档中的 API 当作旧版已验证事实；优先查看项目依赖的源码、已有代码和同版示例。
 2. `.aspx` 与 `<f:Xxx runat="server">` 属于 Pro；`F.create(...)` 属于 F.js；Core 的 `Html.F()` 和 `<f:Xxx>` 都需结合全局配置、页面类及请求判断模式，不能仅凭流式声明或 OnPost 推断未启用 RazorForms；Spring Boot、Thymeleaf 的 `<f:xxx>` 属于 Java。混合项目按当前页面判断。说明开发模式时使用 Core RazorForms 全称，避免用缩写增加理解成本。
-3. 升级或兼容性审查先读[版本升级](references/upgrade/overview.md)，按源版本和目标版本选择跨过的章节。升级到 v16.4.0 时，先核对行选择、单元格选择、脚本文件名和动态控件依赖。跨过 v16.3.1 时还要检查 Excel 导出列接口。其它开发任务先读 [基础与模式](references/foundation/overview.md)，再选择下面一个或少数几个分类。跨模式复制代码前核对标签、事件和后台生命周期。
+3. 升级或兼容性审查先读[版本升级](references/upgrade/overview.md)，按源版本和目标版本选择跨过的章节。升级到 v16.4.0 时，先核对行选择、单元格选择、脚本文件名和动态控件依赖。涉及 `AutoShowClearIcon`、两个 × 或清空后未取消搜索时，按[单、双触发器迁移步骤](references/upgrade/references/triggerbox-clear.md)检查。跨过 v16.3.1 时还要检查 Excel 导出列接口。其它开发任务先读 [基础与模式](references/foundation/overview.md)，再选择下面一个或少数几个分类。跨模式复制代码前核对标签、事件和后台生命周期。
 
 ## 按任务选择参考资料
 
@@ -24,7 +24,7 @@ metadata:
 | 页面骨架、开发模式、事件与回发、可信 HTML | [基础与模式](references/foundation/overview.md) |
 | jQuery 依赖、全量包、分包、语言包、脚本动态创建 | [客户端资源](references/foundation/references/client-resources.md) |
 | 远程下拉、自动补全、按 ID 回显 | [下拉数据](references/form/references/dropdown-data.md) |
-| 清空图标、具名触发按钮 | [输入框操作](references/form/references/triggers.md) |
+| 清空图标、搜索框、TriggerBox 与 TwinTriggerBox 选型、具名触发按钮 | [输入框操作](references/form/references/triggers.md) |
 | 表单、字段、校验、日历 | [表单](references/form/overview.md) |
 | 清空行、列表或节点选择，区分清数据、重置与取消树勾选 | [统一清空选择](references/form/references/clear-selection.md) |
 | 表格、列、选择、分页、编辑与数据加载，回发修改表格属性 | [表格](references/grid/overview.md) |

@@ -50,7 +50,7 @@ Pro、Core RazorForms 和 Java 可声明 `FileSelected` 后台事件完成选定
 
 ## TriggerBox（触发器输入框）
 
-带触发图标的文本框，可用于点击图标打开选择窗口。服务端 DropDownList、DatePicker、NumberBox 各自提供对应入口，不从 TriggerBox 推断属性。v16.4.0 起，可通过[具名触发按钮](triggers.md)并排放置多个业务按钮。
+带触发图标的文本框，可用于点击图标打开选择窗口。服务端 DropDownList、DatePicker、NumberBox 各自提供对应入口，不从 TriggerBox 推断属性。v16.4.0 起，新建搜索框优先用 `TriggerBox` 配置 `TriggerIcon="Search"` 和 `AutoShowClearIcon="true"`。另有多个业务动作时可用[具名触发按钮](triggers.md)。保留已有 `TwinTriggerBox` 时按[触发器迁移说明](../../upgrade/references/triggerbox-clear.md)检查清空事件。
 
 - `TriggerCls`：自定义触发图标样式类（如 `f-triggericon-search`）
 - `TriggerClick` 事件：点击图标时触发（服务端或客户端）

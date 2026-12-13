@@ -6,6 +6,7 @@
 
 ## v16.4.0
 
+**触发器输入框的自动清空独立显示。** 同时设置手工 `Clear` 和自动清空会出现两个 ×。保留内置清空时删除多余的图标，把原来负责取消搜索的处理移到 `OnClearIconClick`。未开启自动清空的手工双按钮仍有效。见[单、双触发器迁移步骤](triggerbox-clear.md)。
 优先核对 `ShowSelectedRow=false` 导致无法勾选和选择丢失、格选择默认值、C# 可空属性及 Java 旧 getter。手工资源核对 `FineUI_nojq.js` 改名、`FineUI.js` 不再附带 jQuery、自定义语言包及动态创建所需分包。见 [v16.4.0 按场景迁移](v16.4.md)。
 
 ## v16.3.0、v16.3.1

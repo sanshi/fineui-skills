@@ -1,11 +1,41 @@
 # 输入框清空与具名触发按钮
 
-v16.4.0 起，可用 `AutoShowClearIcon` 显示独立清空入口，用 `Triggers` 在输入框两侧添加具名业务按钮。已有 `TriggerBox` 和 `TwinTriggerBox` 可以保留编号事件，新增业务按钮不占用旧编号。
+v16.4.0 起，FineUI 负责内置清空图标的创建、显隐和清空操作，页面负责手工声明的业务按钮。升级旧项目时，先看[单、双触发器的迁移步骤](../../upgrade/references/triggerbox-clear.md)。
+
+## 按业务动作选择控件
+
+| 需要的操作 | 推荐写法 |
+| --- | --- |
+| 只清空普通文本 | `TextBox` 开启 `AutoShowClearIcon`，无需再画一个 × |
+| 搜索和清空 | 优先用 `TriggerBox` 配置一个放大镜，清空图标由 FineUI 独立显示 |
+| 新增、查看、校验等多个独立操作 | 优先使用下文的 `Triggers`，按业务含义命名按钮 |
+| 已有两个手工按钮，依赖编号、显隐或默认动作 | 可以继续用 `TwinTriggerBox`。保留两套事件，先核对页面是否还开启了自动清空 |
+
+Core RazorForms 的列表查询可以让放大镜和 × 共用一次查询逻辑。Pro 在控件上补 `runat="server"`。
+
+```html
+<f:TriggerBox ID="tbxSearchMessage" EmptyText="在名称中搜索"
+    TriggerIcon="Search" AutoShowClearIcon="true"
+    OnTriggerClick="tbxSearchMessage_Search"
+    OnClearIconClick="tbxSearchMessage_Search" />
+```
+
+Java 对应的标签如下。
+
+```html
+<f:trigger-box id="tbxSearchMessage" empty-text="在名称中搜索"
+    trigger-icon="Search" auto-show-clear-icon="true"
+    on-trigger-click="tbxSearchMessage_Search"
+    on-clear-icon-click="tbxSearchMessage_Search"></f:trigger-box>
+```
+
+点击放大镜或按回车时，查询方法读到当前关键词。点击 × 时，先清空再回发，查询方法读到空字符串。只需在浏览器中清空时，省略清空事件。若还监听了 `change`，避免重复发起同一次查询。
 
 ## 清空与输入
 
 - `TextBox`、`TextArea`、普通输入模式的 `NumberBox` 默认不显示独立清空按钮。Core、Pro 可设 `AutoShowClearIcon="true"`，Java 用 `auto-show-clear-icon="true"`，F.js 用 `clearIcon: true`。非空时可清除，数字 `0` 也能清空，增减按钮仍可用。评分、进度、文件上传和隐藏字段不使用该入口。
-- 旧选择器和已配置第一个图标的触发框保留原来的清空逻辑。手工管理第一个图标前先关闭自动清除，用 `isTriggerVisible(1)` 读取实际显隐。只用新集合且未配置旧第一图标的 `TriggerBox` 可以使用独立清空。
+- `TriggerBox` 和 `TwinTriggerBox` 的自动清空不占用 `TriggerIcon`、`Trigger1Icon`、`Trigger2Icon` 或 `Triggers`。手工指定 `Clear` 只设置图标，点击时执行对应的业务事件。若同时开启自动清空，有文字时可能出现两个 ×。
+- `isTriggerVisible(1)` 读取第一个业务按钮的实际显隐。内置 × 点击时触发 `cleariconclick`，不触发业务按钮的点击事件。下拉、日期和时间选择器使用各自的内置清空行为。
 - 需要实时字数或查询词时，从 v16.3.0 起可监听 `input(event, text)`。清空后另核对必填校验、空值及后台收到的数据。
 
 ## 多个业务操作
