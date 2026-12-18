@@ -138,6 +138,8 @@ public void Grid1_RowDoubleClick(Object sender, GridRowEventArgs e) {
 
 ## 3. 行内命令按钮（RowCommand）
 
+Pro、Core RazorForms 和 Java 的行命令参数统一写作 `GridCommandEventArgs`。Core 从 v16.4.1 起提供该类型，已有的事件签名仍可使用。维护更早的 Core 项目时保留项目原有签名。
+
 行里放“编辑/删除”等按钮，各端共用 `RenderField.Commands` 的客户端命令配置。**Pro/RazorForms/Java 可登记后台命令事件；MVC/RazorPages 通过具名 `rowcommand` 监听器调用明确的 Action/Handler，保持原生参数绑定。**
 
 Core MVC 的列声明示例：
@@ -190,9 +192,8 @@ protected void Grid1_RowCommand(object sender, GridCommandEventArgs e) {
 </f:Grid>
 ```
 ```csharp
-// Core-RazorForms —— 注意 GridRowCommandEventArgs（与 Pro 的 GridCommandEventArgs 不同名！）
-protected void Grid1_RowCommand(object sender, GridRowCommandEventArgs e) {
-    object[] keys = Grid1.DataKeys[e.RowIndex];
+// Core RazorForms 和 Pro 都从行命令参数读取操作名称和行序号。
+protected void Grid1_RowCommand(object sender, GridCommandEventArgs e) {
     ShowNotify($"命令 {e.CommandName}，第 {e.RowIndex + 1} 行");
 }
 ```
@@ -220,7 +221,7 @@ public IActionResult Grid1_RowCommand(string rowId, string rowText, int rowIndex
 </f:grid>
 ```
 ```java
-// FineUI.Java —— 注意：行命令参数是 GridCommandEventArgs（同 Pro，不是 RazorForms 的 GridRowCommandEventArgs）
+// Java 使用相同的行命令参数类型，通过方法读取命令名称和行序号。
 public void Grid1_RowCommand(Object sender, GridCommandEventArgs e) {
     Object[] keys = Grid1.getDataKeys().get(e.getRowIndex());
     Notify notify = new Notify();
@@ -231,7 +232,9 @@ public void Grid1_RowCommand(Object sender, GridCommandEventArgs e) {
 ```
 > 纯客户端命令（不回发）：`<f:grid>` 上 `<f:listeners><f:listener event="rowcommand" handler="onGrid1RowCommand">`，JS 签名与 F.js 相同：`function onGrid1RowCommand(event, rowId, rowIndex, columnId, commandName, commandArgument)`。
 
-Core RazorForms 与 Java 的普通无字段行命令列不用为回发设置 `ColumnID` / `column-id`。服务端按本次声明核对命令；判断操作使用 `CommandName`，需要稳定识别业务列时才显式命名并读取 `ColumnID`。两端的 `ColumnIndex` 都是当前可见叶子列从零开始的位置，隐藏列与分组标题不计入，显示的选择列和行扩展列计入，拖动或隐藏后会变化。
+从 v16.4.1 起，Core RazorForms 和 Java 还可给单个命令指定 `OnClick` / `on-click`。它与表格的 `RowCommand` 共用同一个 `GridCommandEventArgs` 实例。统一事件先执行，若已处理当前操作，设置 `e.Handled = true` 或 `e.setHandled(true)` 即可跳过专用方法。Pro 使用表格的 `RowCommand`。
+
+Core RazorForms 与 Java 的普通无字段行命令列不用为回发设置 `ColumnID` / `column-id`。服务端按本次声明核对命令。判断操作使用 `CommandName`，需要稳定识别业务列时才显式命名并读取 `ColumnID`。两端的 `ColumnIndex` 都是当前可见叶子列从零开始的位置，隐藏列与分组标题不计入，显示的选择列和行扩展列计入，拖动或隐藏后会变化。Pro 的 `ColumnIndex` 取服务器配置中的列序号。
 
 客户端 `rowcommand` listener 签名：`function onGrid1RowCommand(event, rowId, rowIndex, columnId, commandName, commandArgument)`。有服务端 `OnRowCommand` 时，监听器显式返回 `false` 可阻止后续回发。
 
@@ -371,7 +374,7 @@ function onRowDensityChange(event) {
 
 ## 关键约束
 
-1. **事件 EventArgs 按栈不同**：行单击 Pro `GridRowClickEventArgs` / RazorForms 与 **Java** `GridRowEventArgs`；行选中 Pro `GridRowSelectEventArgs` / RazorForms `GridRowEventArgs`；行命令 Pro 与 **Java** `GridCommandEventArgs` / RazorForms `GridRowCommandEventArgs`；行数据绑定 Pro `GridRowEventArgs` / RazorForms 与 **Java** `GridRowDataBoundEventArgs`（getter 取值：`e.getRowIndex()`/`e.getCommandName()`/`e.getFieldValue("列")`/`e.setRowCssClass(...)`）。别照抄错类名。
+1. **行命令统一使用 `GridCommandEventArgs`**。行单击和选择事件在 Pro 分别用 `GridRowClickEventArgs`、`GridRowSelectEventArgs`，Core RazorForms 与 Java 均用 `GridRowEventArgs`。行数据绑定在 Pro 用 `GridRowEventArgs`，Core RazorForms 与 Java 用 `GridRowDataBoundEventArgs`。
 2. **行命令的后台入口**：各端共用 `RenderField.Commands` 的客户端配置，`Command` 只属于 `RenderField`。Pro / RazorForms / **Java** 可登记后台命令事件；MVC/RazorPages 使用具名监听器调用明确的 Action/Handler，不恢复 Core RazorForms 的控件状态。
 3. **命令弹窗配置**：Pro、Core 三种模式及 **Java** 都可使用列命令的 Window 配置；MVC 使用 `GridCommand` 的 Window 属性，RazorPages/RazorForms 使用 `<f:Command WindowID=…>`，Java 使用 `<f:command window-id=…>`。纯 JS 或需要自定义展示时仍可用具名 `renderer` 配合 `F.ui.Window1.show`。
 4. **行扩展列与单元格合并互斥**（见 [advanced.md](advanced.md)）。

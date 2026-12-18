@@ -305,7 +305,7 @@ F.doPostBack({
 </f:Grid>
 ```
 
-Core RazorForms 使用相同标签结构；Java 对应 `<f:render-field><f:commands><f:command ...>`。Pro 与 Java 的服务端参数为 `GridCommandEventArgs`，Core RazorForms 为 `GridRowCommandEventArgs`。
+Core RazorForms 使用相同标签结构，Java 对应 `<f:render-field><f:commands><f:command ...>`。Pro、Core RazorForms 和 Java 的行命令参数都用 `GridCommandEventArgs`。Core 需 v16.4.1 或更高版本，旧项目可保留原有事件签名。配置行主键字段后，Pro 和 Core 用 `e.RowID`、Java 用 `e.getRowID()` 读取主键。
 
 客户端附加逻辑监听 Grid 的 `rowcommand`。监听返回 `false` 可阻止随后默认的服务端 RowCommand 回发。
 
