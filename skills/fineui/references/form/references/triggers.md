@@ -38,6 +38,27 @@ Java 对应的标签如下。
 - `isTriggerVisible(1)` 读取第一个业务按钮的实际显隐。内置 × 点击时触发 `cleariconclick`，不触发业务按钮的点击事件。下拉、日期和时间选择器使用各自的内置清空行为。
 - 需要实时字数或查询词时，从 v16.3.0 起可监听 `input(event, text)`。清空后另核对必填校验、空值及后台收到的数据。
 
+## v16.4.1 的默认触发操作
+
+只有一个具名按钮、没有原业务图标时，`TriggerBox` 自动选它作为默认操作。只有一个「新增」按钮但只允许点击时，在按钮上写 `IsDefault="false"`。Java 标签用 `is-default`，纯 JS 用 `isDefault`。多个具名按钮最多指定一个默认项。原业务图标与具名项并存时，显式 `true` 优先，否则沿用原操作。
+
+下面的 Core RazorForms 字段在输入商品编号后按回车执行查询，点击信息图标才执行详情。两个处理方法从 `tbxProduct.Text` 读取编号。Pro 给宿主控件加 `runat="server"`。
+
+```html
+<f:TriggerBox ID="tbxProduct" Label="商品编号">
+    <Triggers>
+        <f:Trigger Name="Search" IconFont="_Search" ToolTip="查询"
+            IsDefault="true" OnClick="tbxProduct_Search_Click" />
+        <f:Trigger Name="Details" IconFont="_Info" ToolTip="详情"
+            OnClick="tbxProduct_Details_Click" />
+    </Triggers>
+</f:TriggerBox>
+```
+
+`EnableBlurAction` 和 `EnableClickAction` 分别控制修改后离开输入框和点击输入区是否也执行默认操作。回车有 `NextClickControl` 或 `NextFocusControl` 时先处理显式目标。默认操作被隐藏或禁用时不改选其他按钮。详见[升级检查](../../upgrade/references/v16.4.1.md)。
+
+普通数字框的 JS 配置 `showSpinButtons` 默认开启。用 `numberBox.setShowSpinButtons(false)` 隐藏两侧，再传 `true` 恢复各自原来的可见状态。它与自动清空按钮独立。
+
 ## 多个业务操作
 
 `TextBox`、`TextArea`、`NumberBox`、`TriggerBox`、`TwinTriggerBox`、`DatePicker`、`TimePicker`、`DropDownList`、`DropDownBox` 都可以在创建时追加按钮。下面的 Core RazorForms 输入框左侧放校验按钮，右侧放明细按钮。Pro 在宿主输入框加 `runat="server"`。

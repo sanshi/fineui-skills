@@ -1,40 +1,47 @@
 # 消息框（Alert / Confirm / Prompt / Notify）
 
-四类：**Alert**（提示对话框，需点击关闭）、**Confirm**（确认/取消）、**Prompt**（输入对话框）、**Notify**（自动消失的通知）。
+操作失败或权限不足，使用需要主动关闭的 `Alert`。需要用户选择时用 `Confirm`，需要输入文字时用 `Prompt`，保存成功等无需确认的反馈用 `Notify`。
 
-> 消息框在 C# 服务端与 JS 客户端调用方式基本一致；跨写法的唯一差异是**触发按钮怎么绑事件**（MVC `OnClick(Url.Action)` / RazorForms `OnClick="方法名"` / RazorPages `OnClick="@Url.Handler(...)"` / **Java `on-click="方法名"`**）。
->
-> **FineUI.Java 服务端入口在消息类上**：`Alert.Show(...)`→`Alert.show(...)`，`Confirm.Show(...)`→`Confirm.show(...)`，`Prompt.Show(...)`→`Prompt.show(...)`；四类复杂配置都可创建实例再调用 `show()`，`Notify` 与 Core 一样只提供实例显示。Java 的 `FineUIPageBase` 不提供 `showAlert` 等消息方法；从 v16.1.0 起，四个消息类不再提供返回脚本字符串的 `getShow*Reference`。官方示例自己的 `PageBase.showNotify` 仅统一通知样式。可信 HTML 用 `RawHtml` 显式声明。**客户端 `F.alert`/`F.confirm`/`F.notify` 四栈完全相同**。
+## v16.4.1 的类别和外观
 
-## 图标值（MessageBoxIcon）
+`MessageBoxKind` 可取 `Information`、`Question`、`Warning`、`Error`、`Success`、`None`。Java 导入 `com.fineui.java.core.MessageBoxKind`。F.js 使用小写 `messageKind`，如 `'error'`。控件的确认框使用 `ConfirmKind`（Java 标签 `confirm-kind`），默认警告。普通 `F.confirm` 默认询问。
 
-`None` / `Information` / `Warning` / `Error` / `Success` / `Question`。F.js 用小写字符串：`'information'`/`'warning'`/`'error'`/`'success'`/`'question'`。Java 用 `MessageBoxIcon` 枚举（`MessageBoxIcon.Warning` 等，同 C#）。
+| 用途 | Core、Pro 项目及页面 | Java 项目 | F.js 初始化 | 单条消息（C# / JS） | 库默认值 |
+| --- | --- | --- | --- | --- | --- |
+| 按类别配色 | `MessageBoxColored` | `fineui.message-box-colored` | `messageBoxColored` | `Colored` / `colored` | `false` |
+| 省去通用标题和分隔线 | `MessageBoxCompact` | `fineui.message-box-compact` | `messageBoxCompact` | `Compact` / `compact` | `false` |
+| 显示正文图标 | `MessageBoxShowIcon` | `fineui.message-box-show-icon` | `messageBoxShowIcon` | `ShowMessageIcon` / `showMessageIcon` | `true` |
+
+Java 单条消息用 `setColored`、`setCompact`、`setShowMessageIcon`。单条消息优先，其次看实际显示消息的窗口，再看项目配置。紧凑模式仍显示明确给出的业务标题。隐藏图标可以保留配色，`None` 同时取消内置图标和类别配色。旧项目的 `MessageBoxIcon` 和 `ConfirmIcon` 仍可用，新旧并存时类别优先。参见 [v16.4.1 升级检查](../../upgrade/references/v16.4.1.md)。
 
 ## 一、Alert 对话框
 
 ### 服务端（Pro / Core 三模式一致）
 
 ```csharp
-Alert.Show("操作成功！");                              // 默认 Information 图标
-Alert.Show("请先选择一行！", MessageBoxIcon.Warning);   // 带图标
-Alert.ShowInTop("保存成功！", MessageBoxIcon.Success);  // iframe 内推荐：显示在顶层页面
+Alert.Show("请先选择一行！", MessageBoxKind.Warning);
+Alert.ShowInTop("操作失败，请重新选择记录。", MessageBoxKind.Error);
 
-// 完整对象形式
-Alert alert = new Alert { Message = "内容", Title = "标题",
-    MessageBoxIcon = MessageBoxIcon.Information, Target = Target.Top, Width = 300, EnableClose = false };
-alert.Show();
+new Alert
+{
+    Title = "删除失败",
+    Message = "您无权删除订单。",
+    MessageBoxKind = MessageBoxKind.Error,
+    Compact = true,
+    Colored = true
+}.Show();
 ```
-```java
-// FineUI.Java —— 与 Core 对应的类级入口，默认 Information 图标
-Alert.show("操作成功！");
-Alert.show("请先选择一行！", null, MessageBoxIcon.Warning);
-Alert.showInTop("保存成功！", null, MessageBoxIcon.Success);
 
-// 完整属性以及「确定后关闭窗体并回发父页」使用消息实例与结构化后续命令
+Java 也可以指定目标窗口。下面的最后一条提示等用户确认后才关闭活动窗体并向父页回发。
+
+```java
+Alert.show("请先选择一行！", MessageBoxKind.Warning);
+Alert.showInTop("操作失败，请重新选择记录。", MessageBoxKind.Error);
+
 Alert alert = new Alert();
-alert.setMessage("保存成功！");
-alert.setTarget(Target.Top);
-alert.setOkCommand(ActiveWindow.hidePostBackCommand("已保存"));
+alert.setMessage("记录已删除，请重新选择。");
+alert.setMessageBoxKind(MessageBoxKind.Warning);
+alert.setOkCommand(ActiveWindow.hidePostBackCommand("refresh"));
 alert.show();
 ```
 
@@ -42,7 +49,7 @@ alert.show();
 
 ```javascript
 F.alert('简单提示');
-F.alert({ message: '出错了', title: '错误', messageIcon: 'error' });
+F.alert({ message: '出错了', title: '错误', messageKind: 'error' });
 top.F.alert('在顶层弹出');                 // iframe 内跨到顶层
 ```
 
@@ -54,8 +61,9 @@ top.F.alert('在顶层弹出');                 // iframe 内跨到顶层
 F.confirm({
     message: '确定要删除吗？',
     target: '_top',                       // iframe 内在顶层弹
-    ok: function () { doDelete(); },       // 点确定
-    cancel: function () { /* 点取消（可选） */ }
+    ok: function () {
+        doDelete();
+    }
 });
 ```
 
@@ -67,7 +75,9 @@ F.create({
     title: '确认退出', message: '尚未保存，确定退出？',
     buttons: [{ buttonId: 'ok', text: '直接退出' }, { buttonId: 'cancel', text: '不退出' }],
     handler: function (event, buttonId) {
-        if (buttonId === 'ok') { F.customEvent('ConfirmOK'); }
+        if (buttonId === 'ok') {
+            F.customEvent('Page_ConfirmExit');
+        }
     }
 });
 ```
@@ -82,36 +92,21 @@ F.create({
 
 Core RazorForms 使用相同属性名但不写 `runat="server"`；Java 改为 kebab-case：`confirm-text` / `confirm-target` / `on-click`。
 
-需要确认/取消进入不同业务分支时，在 `ClickHandler` 指向的具名函数中调用 `F.confirm`，回调里分别调用 `F.customEvent(...)`；后台统一由 `Page_CustomEvent` 按 `EventName` 分派。不要用 `Confirm.GetShowReference` + `OnClientClick` 生成脚本串。
+如果确认和取消走不同分支，在 `ClickHandler` 指向的具名函数中调用 `F.confirm`。有状态页面可在确认回调中发起一次 `F.customEvent`。该按钮不要再同时绑定后台点击事件。
 
-### FineUI.Java —— 三种「先确认再操作」
-
-```html
-<!-- ① 声明式 confirm-text（点击先弹确认，确认后才回发 on-click 处理器）—— 同 Core -->
-<f:button text="操作一" confirm-text="确认执行操作一？" confirm-target="Top" on-click="btnOperation1_Click"></f:button>
-```
 ```javascript
-// ② 客户端 F.confirm 的 ok 回调里用 F.customEvent 触发后台事件（同 F.js，Java 客户端不改）
-F.confirm({ message: '确认执行操作二？', messageIcon: 'question',
-    ok: function () { F.customEvent('Operation2'); },
-    cancel: function () { F.customEvent('Operation2_cancel'); } });   // 取消也可回发
-```
-```java
-// ③ 后台：确认按钮直接进 on-click 处理器；F.customEvent 统一进 Page_CustomEvent，按事件名分派
-public void btnOperation1_Click(Object sender, EventArgs e) {
-    Notify notify = new Notify();
-    notify.setMessage("执行了操作一！");
-    notify.show();
+function onArchiveClick(event) {
+    F.confirm({
+        message: '确定归档选中的记录吗？',
+        messageKind: 'question',
+        ok: function () {
+            F.customEvent('Page_Archive');
+        }
+    });
 }
-public void Page_CustomEvent(Object sender, CustomEventArgs e) {
-    if ("Operation2".equals(e.getEventName())) {
-        Notify notify = new Notify();
-        notify.setMessage("执行了操作二！");
-        notify.show();
-    }
-}
-// 服务端也可只显示确认框：Confirm.show("确定要删除吗？")
 ```
+
+后台可由 `Page_CustomEvent` 按事件名处理。Core RazorForms 和 Java 开启按名称映射后也可由 `Page_Archive` 处理。检查权限和记录后再写入，避免在两个方法中重复归档。详见[事件与回发](../../foundation/references/events-postback.md)。
 
 ## 三、Prompt 输入框
 
@@ -128,51 +123,70 @@ prompt.show();
 
 ## 四、Notify 通知框（自动消失）
 
-### 服务端（Pro / Core，`ShowNotify` 便捷方法）
+简单通知可直接调用静态方法。C# 和 Java 的第三个参数可指定目标窗口，不传时使用当前窗口。项目里的 `ShowNotify` / `showNotify` 通常是页面基类封装的方法，复制前先确认项目提供了对应重载。
 
 ```csharp
-ShowNotify("这是一条通知");
-ShowNotify("成功登录！", MessageBoxIcon.Success);
-ShowNotify("用户名或密码错误！", MessageBoxIcon.Error);
-
-// 完整对象形式：位置、停留时长、进度条
-Notify notify = new Notify { Message = "内容", Title = "标题", ShowHeader = true,
-    MessageBoxIcon = MessageBoxIcon.Information, Target = Target.Top,
-    DisplayMilliseconds = 3000,          // 0 = 不自动消失
-    PositionX = Position.Center, PositionY = Position.Top, IsModal = false };
-notify.Show();
+Notify.Show("已保存", MessageBoxKind.Success);
 ```
+
 ```java
-// FineUI.Java —— 与 Core 一样配置实例后显示
-Notify notify = new Notify();
-notify.setMessage("成功登录！");
-notify.setMessageBoxIcon(MessageBoxIcon.Success);
-notify.setTarget(Target.Top);
-notify.setPositionX(Position.Center);
-notify.setPositionY(Position.Top);
-notify.setDisplayMilliseconds(3000);
-notify.setShowHeader(false);
-notify.show();
-
-// 官方示例的 PageBase 另有 showNotify("文本") 便捷方法，内部按上面的方式配置实例。
-// HTML 消息用 notify.setMessageRawHtml(new RawHtml("<b>已保存</b>"))。
+Notify.show("已保存", MessageBoxKind.Success, Target.Top);
 ```
 
-### 客户端（F.js）
+单独调整停留时间时创建实例。客户端对应使用 `F.notify`。
+
+```csharp
+new Notify
+{
+    Message = "已保存",
+    MessageBoxKind = MessageBoxKind.Success,
+    DisplayMilliseconds = 3000,
+    Target = Target.Top
+}.Show();
+```
 
 ```javascript
-showNotify('这是一条通知');                             // 示例站点封装
-F.notify({ message: '添加成功！', messageIcon: 'information', target: '_top',
-    displayMilliseconds: 3000, positionX: 'center', positionY: 'top', header: false });
+F.notify({
+    message: '已保存',
+    messageKind: 'success',
+    target: '_top',
+    displayMilliseconds: 3000
+});
 ```
+
+## Core 与 Java 的延后命令
+
+在 v16.4.1 中，`ClientCommand.Alert`、`Confirm`、`Prompt`、`Notify` 只创建命令。Java 对应 `alert`、`confirm`、`prompt`、`notify`。可以传入配置好的消息对象，或传入正文、类别、标题。指定窗口时把目标放在标题前面。
+
+例如在后台事件中先创建成功通知，交给提示框的确认回调。用户点击「确定」后才看到通知，不要再把同一条通知交给 `PageContext.Execute`。下面使用 Core RazorForms 的完整类名，避免与页面模型的同名属性冲突。
+
+```csharp
+var next = ClientCommand.Notify("已完成核对", MessageBoxKind.Success);
+var alert = new Alert
+{
+    Message = "已核对 3 条记录。",
+    OkCommand = next
+};
+FineUI.Core.PageContext.Execute(ClientCommand.Alert(alert));
+```
+
+```java
+ClientCommand next = ClientCommand.notify("已完成核对", MessageBoxKind.Success);
+Alert alert = new Alert();
+alert.setMessage("已核对 3 条记录。");
+alert.setOkCommand(next);
+PageContext.execute(ClientCommand.alert(alert));
+```
+
+`Confirm` 和 `Prompt` 还可配置 `CancelCommand`，`Notify` 可配置 `HideCommand`。Java 对应 `setCancelCommand` 和 `setHideCommand`。要读取用户刚输入的值，使用 `Prompt` 的具名函数回调。Java 的 `ClientCommand.redirect`、`refresh`、`invokeFunction` 和 `invokeParentFunction` 也只创建命令。
 
 ## 关键约束
 
 1. **iframe 内的消息要跨到顶层**：Alert 用 `Alert.ShowInTop(...)`（C#）/ `Alert.showInTop(...)`（Java）或 `top.F.alert(...)`；Confirm 可用同名类级入口，Notify 实例设 `Target.Top`。否则消息只显示在小 iframe 框里。
 2. **消息内容含 HTML**：默认转义。要输出可信 HTML 用 `ShowNotify(new RawHtml("..."))`（C#）/ `setMessageRawHtml(new RawHtml("..."))`（Java 实例）或 `F.rawHtml(...)`（JS）——见 `基础` 的 rawhtml.md。**用户输入不要声明为可信**。
-3. **确认框的“确认后动作”**：普通服务端按钮优先声明 `ConfirmText` / `confirm-text`；需要自定义分支时，用页面具名 `ClickHandler` 调 `F.confirm`，在 `ok` / `cancel` 回调里调用 `F.customEvent(...)`，后台进入 `Page_CustomEvent`。`F.doPostBack(options)` 只留给非 AJAX、loading、命名表单字段或完成回调等完整选项场景。
+3. **确认框的“确认后动作”**：普通服务端按钮优先声明 `ConfirmText` / `confirm-text`；需要自定义分支时，用页面具名 `ClickHandler` 调 `F.confirm`，在 `ok` / `cancel` 回调里调用 `F.customEvent(...)`，后台按所用模式选择统一入口或同名方法。`F.doPostBack(options)` 只留给非 AJAX、loading、命名表单字段或完成回调等完整选项场景。
 
-## See also
+## 相关资料
 
 - [window.md](window.md)：Window 弹窗
 - `基础` 的 rawhtml.md：消息里的可信 HTML

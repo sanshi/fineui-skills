@@ -24,7 +24,7 @@ showNotify(F.rawHtml('已选择：<b>' + F.htmlEncode(name) + '</b>'));
 var errorText = errors.map(function (message) {
     return F.htmlEncode(message);
 }).join('<br/>');
-F.alert({ message: F.rawHtml(errorText), title: '错误', messageIcon: 'error' });
+F.alert({ message: F.rawHtml(errorText), title: '错误', messageKind: 'error' });
 ```
 
 ### Pro（WebForms，aspx）—— 声明式 `XxxRawHtml="..."` / 后置 `new RawHtml(...)`
@@ -48,7 +48,7 @@ F.Tab().TitleRawHtml(new RawHtml("<span class='highlight'>标签二</span>"))
 @(F.Button().Text("LeftStart").ToolTipRawHtml(new RawHtml("第一行<br>第二行")))
 
 // Controller / 后置
-ShowNotify(new RawHtml("已选择：" + sb.ToString()), MessageBoxIcon.None);
+ShowNotify(new RawHtml("已选择：" + sb.ToString()), MessageBoxKind.None);
 ```
 
 ### Core-RazorForms / RazorPages（TagHelper）—— 下划线便捷 `_XxxRawHtml="..."`
@@ -65,7 +65,7 @@ ShowNotify(new RawHtml("已选择：" + sb.ToString()), MessageBoxIcon.None);
 ```
 ```csharp
 // 后置代码（.cshtml.cs）——与 Fluent/Pro 相同，用 new RawHtml(...)
-ShowNotify(new RawHtml("已选择：" + sb.ToString()), MessageBoxIcon.None);
+ShowNotify(new RawHtml("已选择：" + sb.ToString()), MessageBoxKind.None);
 notify.MessageRawHtml = new RawHtml("<div class=\"box\">...</div>");
 CheckBox5.SwitchOnTextRawHtml = new RawHtml("<i class=\"f-icon check\"></i>");
 ```

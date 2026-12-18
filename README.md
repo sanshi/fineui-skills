@@ -35,7 +35,7 @@ Core 三种模式与 Java 的 FineUI 首屏和 UI 回发均使用 JSON。官方 
 
 ## 前置要求
 
-本版技能以 **FineUI v16.4.0** 为准。新项目可直接采用各分类的示例。维护旧项目时，请先核对项目依赖和同版示例，再根据[升级指南](skills/fineui/references/upgrade/overview.md)判断哪些写法需要调整。
+开发参考和升级指南覆盖至 **FineUI v16.4.1**。新项目可直接采用各分类的示例。维护旧项目时，请先核对项目依赖和同版示例，再根据[升级指南](skills/fineui/references/upgrade/overview.md)判断哪些写法需要调整。
 
 ## 安装技能
 
@@ -77,9 +77,10 @@ npx skills update
 - [v16.2.0](skills/fineui/references/upgrade/references/v16.2.md) 涵盖编辑器、jQuery UI、表格数据键、iframe 重开，也包含 v16.1.2 的签名和精度变化。
 - [v16.3.0 与 v16.3.1](skills/fineui/references/upgrade/references/v16.3.md) 区分 jQuery 可选、展示列表点击、卡片阈值和原生 Excel 导出列迁移。
 - [升级到 v16.4.0](skills/fineui/references/upgrade/references/v16.4.md) 说明如何更新全量脚本和语言包、为动态控件加载分包、保留行勾选、配置单元格选择，以及读取本次点击的列。
+- [从 v16.4.0 升级到 v16.4.1](skills/fineui/references/upgrade/references/v16.4.1.md) 检查回车是否误触发新增或表单提交、消息框类别和行命令参数的兼容性，以及事件映射与操作权限。
 - [触发器清空图标迁移](skills/fineui/references/upgrade/references/triggerbox-clear.md) 对照 `TriggerBoxClearIcon` 和 `TwinTriggerBoxClearIcon`，处理重复的 ×、取消搜索和一次点击多次查询。
 
-例如可以要求助手“检查这个 v16.2.0 项目升级到 v16.4.0 的影响，按文件列出要修改的代码、可暂留的兼容写法和验证步骤。重点检查依赖 jQuery 的页面，以及隐藏选中底色但需要保留勾选的表格。”
+例如可以要求助手“检查这个 v16.4.0 项目升级到 v16.4.1 的影响，按文件列出必须修改的代码、可以保留的写法和验证步骤。重点检查搜索框按回车时是否会误触新增，以及删除操作是否会被执行两次。”
 
 ## 技能分类
 
@@ -99,7 +100,7 @@ npx skills update
 | [按钮](skills/fineui/references/button/overview.md) | 按钮：语义色、图标、徽标、点击事件、确认按钮、LinkButton、ButtonGroup 和下拉菜单 |
 | [主题设置](skills/fineui/references/theming/overview.md) | 主题设置：全局默认、PageManager 覆盖和运行时切换 |
 | [自定义主题](skills/fineui/references/custom-theme/overview.md) | 自定义主题：配色设计、配置生成、三栈接入、运行截图验证和主题包交付 |
-| [版本升级](skills/fineui/references/upgrade/overview.md) | 覆盖 v10 至 v16.4.0，按版本和模式提供搜索词、替代代码与回归步骤 |
+| [版本升级](skills/fineui/references/upgrade/overview.md) | 覆盖 v10 至 v16.4.1，按版本和模式提供搜索词、替代代码与回归步骤 |
 
 Core RazorForms 保留本页 OnPost、Parameter 和 UIHelper 即时更新的条件见 [v16.1.1 旧事件兼容](skills/fineui/references/foundation/references/razorforms-compatibility.md)。
 

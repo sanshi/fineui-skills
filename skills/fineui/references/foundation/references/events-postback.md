@@ -1,4 +1,4 @@
-# 客户端事件与回发（FineUI v16.1）
+# 客户端事件与回发
 
 先按意图选入口，不要从历史 API 反推写法。
 
@@ -6,7 +6,7 @@
 |------|----------|------------|
 | 只在浏览器执行 | 页面具名函数 + `ClickHandler` / `click-handler` | 无 |
 | 控件的标准服务端事件 | `OnClick`、`OnSelectedIndexChanged`、`OnRowCommand` 等 | 对应控件事件方法 |
-| 有状态页面的业务动作或自定义数据 | `F.customEvent(name, payload)`（Pro、Core RazorForms、Java） | `Page_CustomEvent` |
+| 有状态页面的业务动作或自定义数据 | `F.customEvent(name, payload)`（Pro、Core RazorForms、Java） | `Page_CustomEvent`，Core RazorForms 和 Java 还可按名称映射 |
 | 需要非 AJAX、loading、命名表单字段或完成回调 | `F.doPostBack({ ... })` | `Page_CustomEvent` 或指定 MVC/RazorPages 地址 |
 
 Core v16.1.1 已停用 `ControlBase.GetPostBackEventReference` 的四个重载：源码调用报告编译错误，旧程序集调用抛出带迁移说明的 `NotSupportedException`。标准事件使用控件事件声明，RazorForms 页面脚本的新业务操作使用 `F.customEvent`；保留的本页公开 OnPost 可用 `F.doPostBack('@Url.Handler("Save")', 'SimpleForm1')` 调用，仍进入 RF 完整流程。MVC/RazorPages 手工 UI 请求继续使用带明确 `url` 的 `F.doPostBack`。
@@ -254,6 +254,31 @@ FineUI.Java 不要求业务应用使用特定的 Jackson 主版本：Spring Boot
 
 Pro 的 `PageManager.CustomEvent` / ASPX `OnCustomEvent` 与 `GetCustomEventReference` 已废弃，只为老项目保留运行兼容。新代码只写页面约定方法 `Page_CustomEvent`。
 
+### v16.4.1 的同名方法和事件权限
+
+Core RazorForms 在 `appsettings.json` 的 `FineUI` 节中设置 `"EnableCustomEventMethodMapping": true`，Java 在 `application.properties` 中设置 `fineui.enable-custom-event-method-mapping=true`。组件库默认关闭，官方示例显式开启。先核对具体页面自身声明的公开或受保护实例方法，确认允许作为操作入口并已检查权限。
+
+例如浏览器调用 `F.customEvent('Page_Preview')` 时，开启映射的页面可以直接用以下方法更新已有的 `labResult`。这里假设没有统一方法拦截该事件。
+
+```csharp
+protected void Page_Preview(object sender, CustomEventArgs e)
+{
+    labResult.Text = "已预览";
+}
+```
+
+```java
+public void Page_Preview(Object sender, CustomEventArgs e) {
+    labResult.setText("已预览");
+}
+```
+
+名称区分大小写。Core 也能映射到 `Page_PreviewAsync`，不要同时声明这两个方法。Java 使用完整方法名。已有 `Page_CustomEvent` 时，统一方法先执行。已处理的分支设置 `e.Handled = true` 或 `e.setHandled(true)`，避免同一操作重复执行。普通 `return` 不会阻止后续调用。
+
+Core 从 `RazorFormsEventAuthorizeAttribute` 派生权限特性，Java 用 `@FineUIEventAuthorize` 关联 `FineUIEventAuthorizer` 实现。`CheckPower` 是项目自定义的权限声明。给每个实际事件入口声明权限，普通业务方法不会自动触发事件授权。框架在执行任何匹配的事件方法前先检查全部权限。`Page_Load` 可能已执行，写入应留在授权后的事件中。
+
+默认拒绝时显示警告。需要自定义响应时，在 `OnAuthorizationFailedAsync` / `onAuthorizationFailed` 中读取实际事件方法并返回[客户端命令](../../window/references/messagebox.md)，不再执行一次。普通业务分支要放弃本次回发的界面更新时，调用 `FineUI.Core.PageContext.AbortPostback(command)` 或 `PageContext.abortPostback(command)` 后立即返回。已完成的数据库操作不会自动回滚。
+
 ## 5. F.doPostBack 的适用边界
 
 普通页面级业务优先 `F.customEvent`；需要加载提示、临时禁用和单次回调时，使用 `F.doPostBack(options)`。
@@ -306,6 +331,8 @@ F.doPostBack({
 ```
 
 Core RazorForms 使用相同标签结构，Java 对应 `<f:render-field><f:commands><f:command ...>`。Pro、Core RazorForms 和 Java 的行命令参数都用 `GridCommandEventArgs`。Core 需 v16.4.1 或更高版本，旧项目可保留原有事件签名。配置行主键字段后，Pro 和 Core 用 `e.RowID`、Java 用 `e.getRowID()` 读取主键。
+
+从 v16.4.1 起，Core RazorForms 和 Java 可直接在行命令上指定 `OnClick="Grid1_Delete"` 或 `on-click="Grid1_Delete"`，无需开启自定义回发映射。与 `RowCommand` 同时使用时，两处权限先检查，再执行统一方法，`Handled` 为真则跳过专用方法。参见[行命令示例](../../grid/references/row-features.md)。
 
 客户端附加逻辑监听 Grid 的 `rowcommand`。监听返回 `false` 可阻止随后默认的服务端 RowCommand 回发。
 

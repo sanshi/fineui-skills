@@ -62,7 +62,7 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 | [references/stacks.md](references/stacks.md) | 各写法差异总表、判定线索、命名约定、全局配置 |
 | [客户端资源](references/client-resources.md) | 区分 v16.2、v16.3 和 v16.4 的文件名与 jQuery 依赖，动态创建、分包、语言包 |
 | [references/page-scaffold.md](references/page-scaffold.md) | 最小页面骨架、PageManager 位置、Region/ViewPort 布局、共享 `_Layout` |
-| [references/events-postback.md](references/events-postback.md) | `ClickHandler`、服务端事件、Core RazorForms 同步／异步事件命名、`F.customEvent`、Pro 两个兼容开关与 Grid 行命令 |
+| [references/events-postback.md](references/events-postback.md) | `ClickHandler`、服务端事件、Core RazorForms 同步／异步事件命名、`F.customEvent` 按名称映射、后台事件授权、Pro 两个兼容开关与 Grid 行命令 |
 | [references/razorforms-compatibility.md](references/razorforms-compatibility.md) | Core v16.1.1 本页旧事件、对象绑定兜底和 UIHelper 边界 |
 | [references/rawhtml.md](references/rawhtml.md) | 可信 HTML：`F.rawHtml` / `XxxRawHtml` / `new RawHtml(...)` |
 

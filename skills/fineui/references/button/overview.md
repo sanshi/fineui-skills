@@ -5,7 +5,7 @@
 ## 何时使用（When to Use）
 
 - 按钮：语义色、图标、尺寸、徽标；服务端/客户端点击；点击前确认
-- 按钮分组 ButtonGroup：无间距拼接、互斥按下（单选）、多按下、纵向
+- 按钮分组 ButtonGroup：连边或分段显示、单选、多选、纵向排列
 - 超链接按钮 LinkButton
 - 下拉菜单 Menu / MenuButton（含子菜单、可勾选菜单项）
 
@@ -75,7 +75,7 @@ public class ButtonClick extends FineUIPageBase {
 2. **语义色属性名**：F.js `color: 'primary'`；C# `ButtonColor="Primary"` / `.ButtonColor(ButtonColor.Primary)`；**Java `button-color="Primary"`**（值：Primary/Success/Danger/Warning/Info）。**注意 C# 的 `Type` 是 `ButtonType{Button,Submit,Reset}`（表单提交/重置），不是颜色。**
 3. **服务端 vs 客户端点击**：服务端 `OnClick`（MVC `Url.Action` / RazorForms 方法名 / RazorPages `@Url.Handler` / Java `on-click`）；客户端用页面具名函数 + `ClickHandler`（Java `click-handler`）。新代码不使用 `OnClientClick`，也不把脚本串写进 Handler。
 4. **Pro 官方推荐配置**：站点统一设置 `EnableImplicitPostBack="false"` 与 `EnableImplicitChangeEvents="false"`。此时纯客户端按钮无需逐个写 `EnablePostBack="false"`，声明 `OnClick` 的按钮会自动回发；显式控件属性始终优先。
-5. **确认按钮**：声明式 `ConfirmText="..." ConfirmTarget="Top"`（点击先弹确认，确认后才回发）。`ConfirmTitle`/`ConfirmIcon` 也是控件属性（默认图标 Warning）。
+5. **确认按钮**：声明式 `ConfirmText="..." ConfirmTarget="Top"`（点击先弹确认，确认后才回发）。用 `ConfirmTitle` 指定业务标题，v16.4.1 起用 `ConfirmKind` 指定类别，默认 `Warning`。
 6. **下拉菜单项用 MenuButton/MenuHyperLink 等，不是 `MenuItem`（C#/Java）**：C# 菜单项是 `MenuButton`（可点/带子菜单）、`MenuHyperLink`（链接）、`MenuCheckBox`（可勾选）、`MenuText`（标题）、`MenuSeparator`（分隔）；**Java 对应 `<f:menu-button>`/`<f:menu-hyper-link>`/`<f:menu-check-box>`/`<f:menu-text>`/`<f:menu-separator>`**。F.js 用 `type: 'MenuItem'`。详见 [references/menu.md](references/menu.md)。
 7. **按钮分组「按下」用 `enablePress`（不是废弃的 `enableToggle`）**：F.js `enablePress`/`pressGroup`；C# `EnablePress`/`EnablePressGroup`（**不是 `PressGroup`**）；Java `enable-press`/`enable-press-group`。
 8. **绝不编造 API**：不确定就查官网公开 API 与同模式官方示例。

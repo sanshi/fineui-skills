@@ -138,7 +138,7 @@ public void Grid1_RowDoubleClick(Object sender, GridRowEventArgs e) {
 
 ## 3. 行内命令按钮（RowCommand）
 
-Pro、Core RazorForms 和 Java 的行命令参数统一写作 `GridCommandEventArgs`。Core 从 v16.4.1 起提供该类型，已有的事件签名仍可使用。维护更早的 Core 项目时保留项目原有签名。
+Pro、Core RazorForms 和 Java 的行命令参数统一写作 `GridCommandEventArgs`。Core 从 v16.4.1 起提供该类型，已有签名仍可使用。维护 v16.4.0 或更早的 Core 项目时请保留原签名。新旧类型的继承关系和精确类型判断见 [v16.4.1 升级指南](../../upgrade/references/v16.4.1.md)。
 
 行里放“编辑/删除”等按钮，各端共用 `RenderField.Commands` 的客户端命令配置。**Pro/RazorForms/Java 可登记后台命令事件；MVC/RazorPages 通过具名 `rowcommand` 监听器调用明确的 Action/Handler，保持原生参数绑定。**
 

@@ -153,11 +153,21 @@ F.Button().Text("删除").ConfirmText("确定删除？").ConfirmTarget(Target.To
 ```
 ```javascript
 // F.js / 纯客户端：用 F.confirm 回调（Java 客户端同 F.js）
-{ type: 'Button', text: '删除', handler: function () {
-    F.confirm({ message: '确定删除？', messageIcon: 'question', ok: function () { doDelete(); } });
-} }
+{
+    type: 'Button',
+    text: '删除',
+    handler: function () {
+        F.confirm({
+            message: '确定删除？',
+            messageKind: 'question',
+            ok: function () {
+                doDelete();
+            }
+        });
+    }
+}
 ```
-> `ConfirmTitle`（标题）、`ConfirmIcon`（图标，默认 Warning）也是控件属性（Java：`confirm-title` / `confirm-icon`）。
+v16.4.1 起，控件确认框用 `ConfirmTitle` 指定业务标题，用 `ConfirmKind` 设置消息类别，默认 `Warning`。Java 标签用 `confirm-title` 和 `confirm-kind`。普通 `F.confirm` 默认使用 `question`。旧 `ConfirmIcon` 仍有效，显式类别优先。参见[消息框类别和外观](../../window/references/messagebox.md)。
 
 ## Type：提交/重置按钮（表单）
 
@@ -221,7 +231,9 @@ F.ui.btn.setText('新文本'); F.ui.btn.setTooltip('提示');
 
 ## ButtonGroup 按钮分组
 
-多个按钮拼接显示（无间距），支持横向/纵向、互斥按下、多按下等模式。
+按钮组默认连边显示。v16.4.1 起，Core 和 Pro 的 `DisplayType="Segmented"`、Java 的 `display-type="Segmented"`、JS 的 `displayType: 'segmented'` 可以让相邻的按下项各自显示圆角底色。Core 流式写法为 `.DisplayType(ButtonGroupDisplayType.Segmented)`。切换显示方式保留选中状态，单选和多选仍按分组属性设置。
+
+社区版与企业版均支持横向和纵向分段显示。只有企业版开启动画后，单选项之间切换才会滑动。多选时各项独立着色。可在[按钮分组（分段显示）](https://fineui.com/core/demo/#/Button/ButtonGroupSegmented)中切换「列表」和「按负责人分组」，再比较「待付款」和「待发货」同时按下的效果。
 
 关键属性（F.js camelCase / C# PascalCase / Java kebab-case）：
 - 纵向显示（默认横向）：`vertical` / `Vertical` / `vertical`

@@ -107,7 +107,7 @@ F.create({
 public partial class Hello : PageBase {
     protected void Page_Load(object sender, EventArgs e) { }
     protected void btnHello_Click(object sender, EventArgs e) {
-        Alert.Show("你好 FineUI.Pro！", MessageBoxIcon.Warning);
+        Alert.Show("你好 FineUI.Pro！", MessageBoxKind.Warning);
     }
 }
 // Hello.aspx.designer.cs（自动生成）：protected global::FineUI.Pro.PageManager PageManager1; protected global::FineUI.Pro.Button btnHello;
@@ -146,7 +146,7 @@ public class HelloController : BaseController {
 
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult btnHello_Click() {
-        Alert.Show("你好 FineUI！", MessageBoxIcon.Warning);
+        Alert.Show("你好 FineUI！", MessageBoxKind.Warning);
         return UIHelper.Result();
     }
 }
@@ -200,7 +200,7 @@ Core 新项目的 `appsettings.json` 同时关闭两类危险兼容入口：
 public partial class HelloModel : PageBase {
     protected void Page_Load(object sender, EventArgs e) { }
     protected void btnHello_Click(object sender, EventArgs e) {
-        Alert.Show("你好 FineUI！", MessageBoxIcon.Warning);
+        Alert.Show("你好 FineUI！", MessageBoxKind.Warning);
     }
 }
 // Hello.cshtml.designer.cs（自动生成）：protected FineUI.Core.Button btnHello;
@@ -225,7 +225,7 @@ PageManager 的输出仍在 `Pages/Shared/_Layout.cshtml`（`@F.PageManager` + `
 public class HelloModel : PageBase {
     public void OnGet() { }
     public IActionResult OnPostBtnHello_Click() {
-        Alert.Show("你好 FineUI！", MessageBoxIcon.Warning);
+        Alert.Show("你好 FineUI！", MessageBoxKind.Warning);
         return UIHelper.Result();
     }
 }
@@ -266,7 +266,7 @@ public class HelloPage extends FineUIPageBase {
     public void Page_Load(Object sender, EventArgs e) { }
 
     public void btnHello_Click(Object sender, EventArgs e) {   // 返回 void，无需 UIHelper.Result()
-        Alert.show("你好 FineUI.Java！", null, MessageBoxIcon.Warning);
+        Alert.show("你好 FineUI.Java！", MessageBoxKind.Warning);
     }
 }
 ```

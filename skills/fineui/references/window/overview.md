@@ -4,7 +4,7 @@
 
 - 弹出窗口：内联内容窗口，或加载另一个页面的 iframe 弹窗（常见的编辑弹窗）
 - 打开/关闭窗口、iframe 子页关闭后回传数据给父页
-- 消息提示：Alert 对话框、Confirm 确认框、Notify 通知框
+- 消息提示、确认、输入、通知和消息框配色
 
 ## 开始前（Before You Start）
 
@@ -84,7 +84,7 @@ public class Window extends FineUIPageBase {
 | 文件 | 何时读 |
 |------|--------|
 | [references/window.md](references/window.md) | Window 容器（内联/iframe）、打开/关闭、重开保留输入、左侧缩放手柄、iframe 回传数据（closeArgument） |
-| [references/messagebox.md](references/messagebox.md) | Alert 对话框、Confirm 确认框、Notify 通知框（含图标、回调） |
+| [references/messagebox.md](references/messagebox.md) | Alert、Confirm、Prompt、Notify 的类别、紧凑模式和延后命令 |
 
 ## 相关分类（Related Skills）
 
