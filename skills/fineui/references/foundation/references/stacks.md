@@ -9,8 +9,8 @@ FineUI 有 **4 部署栈**（F.js / Pro / Core / Java），其中 **Core 含 3 �
 | **F.js** | —（纯 JS） | JavaScript，jQuery 可选 | `F.create({ type:'Xxx', ... })` | 纯前端 |
 | **Pro** | WebForms | .NET Framework | `<f:Xxx runat="server">` | `Page_Load`/`IsPostBack` + designer |
 | **Core** | **MVC**（经典 MVC） | ASP.NET Core | **Fluent API** `Html.F().Xxx()...` | Controller + `ViewBag` |
-| **Core** | **RazorForms**（Core 推荐） | ASP.NET Core | **TagHelper** `<f:Xxx>`（PascalCase） | 三件套 + `Page_Init`/`Page_Load`/`IsPostBack` |
-| **Core** | **RazorPages** | ASP.NET Core | **TagHelper** `<f:Xxx>`（PascalCase） | 两件套（无 designer）+ `OnGet`/`OnPost` |
+| **Core** | **RazorForms**（Core 推荐） | ASP.NET Core | **TagHelper** `<f:Xxx>`（PascalCase） | `partial` 页面模型 + `Page_Init`/`Page_Load`/`IsPostBack` |
+| **Core** | **RazorPages** | ASP.NET Core | **TagHelper** `<f:Xxx>`（PascalCase） | 原生页面模型 + `OnGet`/`OnPost` |
 | **Java** | Spring Boot | Java + Spring Boot + Thymeleaf | **Thymeleaf 方言** `<f:xxx>`（kebab-case） | 两件套（`.html` + 页面类 `.java`，无 designer）+ `Page_Init`/`Page_Load`/`isPostBack()` |
 
 > **术语纪律**：`Fluent API`、`TagHelper`、`Thymeleaf 方言` 是**前台写法**，不是模式名；Core 模式永远说 MVC / RazorForms / RazorPages。**RazorForms 与 RazorPages 共用 TagHelper 标签**，但数据初始化与事件不同（见下）。
@@ -22,7 +22,7 @@ FineUI 有 **4 部署栈**（F.js / Pro / Core / Java），其中 **Core 含 3 �
 - 纯前端 `.html` + `F.create` → **F.js**
 - `.aspx` + `<f:Xxx runat="server">` → **Pro（WebForms）**
 - `Controllers/` + `Views/*/Index.cshtml` 且用 `Html.F()` → **Core-MVC**
-- `Pages/*.cshtml` + `<f:Xxx>` 标签：检查应用级 EnableRazorForms 和模型类/共同基类上的 `[NoRazorForms]`：全局开启且未标记 → **Core-RazorForms**；全局关闭或有可继承标记 → **Core-RazorPages**。RazorPages 不生成 `.designer.cs`；Core RazorForms 页面没有可声明控件字段时，也可能不生成该文件，因此不能仅凭文件缺失判定模式
+- `Pages/*.cshtml` + `<f:Xxx>` 标签：检查应用级 EnableRazorForms 和模型类/共同基类上的 `[NoRazorForms]`：全局开启且未标记 → **Core-RazorForms**；全局关闭或有可继承标记 → **Core-RazorPages**。启用[源生成器](razorforms-fields.md)的 RazorForms 页面即使有控件字段，也可以没有 `.cshtml.designer.cs`，不能据此判断模式。
 - `.html` 里 `<html xmlns:f="http://fineui.com/java">` + `<f:xxx>` 小写标签、`layout:decorate`；`pom.xml`/`mvnw`；页面类 `.java` 带 `@FineUIPage(...)` + `extends FineUIPageBase` → **Java（Spring Boot）**
 
 ## 前台写法差异（同一个组件，各写法）
@@ -56,7 +56,7 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 |------|----------------|----------|-----------------|-----------------|--------------------|
 | 数据绑定 | `x.DataSource=...; x.DataBind();`（`!IsPostBack`） | Controller 设 `ViewBag`，View `.DataSource(ViewBag.x)` | 后台 `Page_Load` 里 `DataBind()` | 标签内联 `DataSource="@Model.GetX()"` | `x.setDataSource(...); x.dataBind();`（`!isPostBack()`） |
 | 生命周期 | `Page_Load` + `IsPostBack` | Controller action | 每次 `Page_Init`，绑定控件后 `Page_Load` | `OnGet` / `OnPost` | 每次 `Page_Init`，绑定控件后 `Page_Load` |
-| 控件字段 | designer 声明 | 无（View 内局部） | 有控件字段时由 designer 声明 `protected FineUI.Core.Xxx x;` | 无 designer；不跨请求恢复控件字段 | **手动在页面类声明** `Xxx x;`（同名 = 标签 id） |
+| 控件字段 | designer 声明 | 无（View 内局部） | 源生成器在编译时声明字段，老项目可沿用设计文件 | 不跨请求恢复控件字段 | **手动在页面类声明** `Xxx x;`（同名 = 标签 id） |
 | 按钮事件 | `OnClick="方法名"` | `.OnClick(Url.Action("方法名"), "参数控件")` | `OnClick="方法名"` | `OnClick="@Url.Handler(\"方法名\")"` | `on-click="方法名"` |
 | 服务端回发 | `方法名(object s, EventArgs e)` | `[HttpPost] IActionResult 方法名(...)` | `方法名(object s, EventArgs e)` | `IActionResult OnPost方法名(...)` | `void 方法名(Object s, EventArgs e)`（**返回 void**） |
 | 服务端操作控件 | 直接用控件字段 `x.Xxx=...` | `UIHelper.Xxx("id").Yyy(...)` | 直接用控件字段 | `UIHelper.Xxx("id").Yyy(...)` | 直接用控件字段 `x.setYyy(...)`（Bean setter） |

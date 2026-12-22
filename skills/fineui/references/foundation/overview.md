@@ -28,7 +28,7 @@
 
 先确认项目模式与准确产品版本，再查对应的在线资料和同模式示例。读取顺序见 [在线资料](references/agent-tools.md)；官网不可访问时继续使用本分类与项目中的证据，不推测已经核对过的 API。
 
-> 判定线索：纯前端 `.html` + `F.create` → **F.js**；`.aspx` + `<f:Xxx runat="server">` → **Pro**；`Controllers/` + `Views/*/Index.cshtml` 用 `Html.F()` → **Core-MVC**；`Pages/*.cshtml` + `<f:Xxx>` 标签 → **Core-RazorForms** 或 **Core-RazorPages**，以全局 EnableRazorForms 和服务器类上的可继承 `[NoRazorForms]` 为准。RazorPages 不生成 `.designer.cs`；Core RazorForms 页面没有可声明控件字段时，也可能不生成该文件，因此不能仅凭文件缺失判定模式；`.html` 里 `<html xmlns:f="http://fineui.com/java">` + `<f:xxx>` 小写标签、`pom.xml`/`mvnw` + 页面类带 `@FineUIPage` → **Java（Spring Boot）**。
+> 判定线索：纯前端 `.html` + `F.create` → **F.js**；`.aspx` + `<f:Xxx runat="server">` → **Pro**；`Controllers/` + `Views/*/Index.cshtml` 用 `Html.F()` → **Core-MVC**；`Pages/*.cshtml` + `<f:Xxx>` 标签 → **Core-RazorForms** 或 **Core-RazorPages**，以全局 EnableRazorForms 和服务器类上的可继承 `[NoRazorForms]` 为准。启用[源生成器](references/razorforms-fields.md)的 RazorForms 页面即使有控件字段，也可以没有 `.cshtml.designer.cs`，不能据此判断模式；`.html` 里 `<html xmlns:f="http://fineui.com/java">` + `<f:xxx>` 小写标签、`pom.xml`/`mvnw` + 页面类带 `@FineUIPage` → **Java（Spring Boot）**。
 
 混合项目全局开启 Core RazorForms 时，需要原生 RazorPages 行为的页面使用可继承的 `[NoRazorForms]` 类标记，不生成 PageManager 每页模式 setter。独立上传、下载和 JSON 接口无需标记；三种 Core 共用 UI JSON，但原生模式不使用 Core RazorForms 的控件状态恢复和模板重跑。具体骨架与请求边界见下方 page-scaffold、events-postback。
 
@@ -63,6 +63,7 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 | [客户端资源](references/client-resources.md) | 区分 v16.2、v16.3 和 v16.4 的文件名与 jQuery 依赖，动态创建、分包、语言包 |
 | [references/page-scaffold.md](references/page-scaffold.md) | 最小页面骨架、PageManager 位置、Region/ViewPort 布局、共享 `_Layout` |
 | [references/events-postback.md](references/events-postback.md) | `ClickHandler`、服务端事件、Core RazorForms 同步／异步事件命名、`F.customEvent` 按名称映射、后台事件授权、Pro 两个兼容开关与 Grid 行命令 |
+| [references/razorforms-fields.md](references/razorforms-fields.md) | Core RazorForms 字段生成、NuGet 和 DLL 配置、BAT 兼容与迁移 |
 | [references/razorforms-compatibility.md](references/razorforms-compatibility.md) | Core v16.1.1 本页旧事件、对象绑定兜底和 UIHelper 边界 |
 | [references/rawhtml.md](references/rawhtml.md) | 可信 HTML：`F.rawHtml` / `XxxRawHtml` / `new RawHtml(...)` |
 
@@ -79,7 +80,7 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 3. **文本默认 HTML 编码（v15.2）**：要原样输出 HTML 必须声明可信 HTML（`F.rawHtml` / `XxxRawHtml` / `new RawHtml(...)`），来自用户输入/数据库的内容不要声明。详见 [references/rawhtml.md](references/rawhtml.md)。
 4. **绝不编造 API**：不确定的属性/方法去查官网公开 API 与同模式官方示例。不同写法名称不同，别硬套（如 Grid 列 F.js `text`/`field` ↔ C# `HeaderText`/`DataField` ↔ Java `header-text`/`data-field`）。
 5. **各栈启用标签**：Core 启用 TagHelper 需 `_ViewImports.cshtml` 的 `@addTagHelper *, FineUI.Core`，CSS/JS 用 `@F.RenderCss()` / `@F.RenderScript()`；**Java 页面根标签声明方言命名空间 `<html xmlns:f="http://fineui.com/java">`，CSS/JS 由母版里的 `<f:styles>` / `<f:scripts>` 输出**。
-6. **按事件入口选择签名**：Pro 与 Core RazorForms 推荐同步控件事件返回 void，按钮使用 `(object sender, EventArgs e)`，表格等事件使用对应专用 EventArgs；Java 使用自身事件类型。Core RazorForms v16.1.1 的本页旧 OnPost 可以返回 IActionResult/UIHelper.Result()，与普通 RF 事件共存；UIHelper 即时更新不保证同步后台控件属性或持久恢复。只有直接访问生成的控件字段时才需要对应 partial/designer。详见 [旧事件兼容](references/razorforms-compatibility.md)。
+6. **按事件入口选择签名**：Pro 与 Core RazorForms 推荐同步控件事件返回 void，按钮使用 `(object sender, EventArgs e)`，表格等事件使用对应专用 EventArgs；Java 使用自身事件类型。Core RazorForms v16.1.1 的本页旧 OnPost 可以返回 IActionResult/UIHelper.Result()，与普通 RF 事件共存；UIHelper 即时更新不保证同步后台控件属性或持久恢复。Core RazorForms 控件字段合并到 `partial` 页面模型，按项目配置选择源生成器或旧工具。详见 [旧事件兼容](references/razorforms-compatibility.md)。
 7. **客户端动作只写具名函数**：Pro/Core 用 `ClickHandler="onXxxClick"`，Java 用 `click-handler="onXxxClick"`，函数首参为 `event`。不要在新代码中使用 `OnClientClick` / `on-client-click` 或把脚本塞进 Handler；详见 [references/events-postback.md](references/events-postback.md)。
 8. **Core RazorForms 事件名默认省略 `Async`**：标签推荐写 `OnClick="btnSave_Click"`，后台可用同步的 `void btnSave_Click(...)` 或异步的 `async Task btnSave_ClickAsync(...)`，切换实现时标签不变；两者并存时优先异步方法，异步事件不要使用 `async void`。完整 `Async` 名称只作兼容说明，详见 [references/events-postback.md](references/events-postback.md)；此命名规则不套用到 Pro、Java 或 Core 的其他模式。
 9. **RazorForms 与 Java 的页面入口**：首屏和 FineUI 控件回发都执行 `Page_Init`，Core 异步查询可用 `Task Page_InitAsync`；控件绑定后执行 `Page_Load`。原生 RazorPages 仍用 `OnGet`，MVC 仍用 Action。Core 三模式与 Java 的 FineUI 首屏和 UI 回发都使用 JSON；官方 Core 示例项目显式启用严格 CSP，类库本身默认不开启。

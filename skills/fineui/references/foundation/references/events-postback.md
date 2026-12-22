@@ -105,7 +105,7 @@ F.create({ type: 'Button', text: '显示窗体', handler: onShowWindowClick });
 | Core RazorPages | `public IActionResult OnPostBtnSave_Click()` | 是 |
 | FineUI.Java | `public void btnSave_Click(Object sender, EventArgs e)` | 否 |
 
-**RazorForms 采用 WebForms 风格的有状态控件事件。**先核查项目的全局模式与页面继承链上的 `[NoRazorForms]`；Core RazorForms 页面没有可声明控件字段时也可能没有 `.designer.cs`，不能仅凭文件缺失判定为 RazorPages。采用 Core RazorForms 模式的页面中，`<f:Button OnClick="btnSave_Click">` 使用上表的同步或异步事件签名，不返回 `IActionResult`。表格分页、排序、行命令等事件仍须使用各自的专用 `EventArgs`，不能一律套用普通 `EventArgs`。
+**RazorForms 采用 WebForms 风格的有状态控件事件。**先核查项目的全局模式与页面继承链上的 `[NoRazorForms]`；使用[源生成器](razorforms-fields.md)时即使有控件字段也无需在页面旁保存 `.designer.cs`，不能凭文件缺失判定为 RazorPages。采用 Core RazorForms 模式的页面中，`<f:Button OnClick="btnSave_Click">` 使用上表的同步或异步事件签名，不返回 `IActionResult`。表格分页、排序、行命令等事件仍须使用各自的专用 `EventArgs`，不能一律套用普通 `EventArgs`。
 
 **Core RazorForms 推荐标签始终省略 `Async`**，如 `OnClick="btnSave_Click"`：框架优先查找 `btnSave_ClickAsync`，没有时才调用 `btnSave_Click`；后台切换同步／异步实现时标签不变。异步事件返回 `Task`，不要使用 `async void`；`Page_LoadAsync`、`Page_CustomEventAsync` 同样等待完成。
 

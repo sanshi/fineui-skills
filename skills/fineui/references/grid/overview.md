@@ -9,8 +9,8 @@
 | **F.js** | —（纯 JavaScript） | JS 配置对象 `F.create({...})` | 纯前端 |
 | **Pro** | WebForms | ASPX 服务器控件 `<f:Grid runat="server">` | `Page_Load`/`IsPostBack` + designer |
 | **Core** | **MVC**（经典 MVC） | **Fluent API** `Html.F().Grid()...` | Controller + `ViewBag` |
-| **Core** | **RazorForms**（Core 推荐） | **TagHelper** `<f:Grid>`（PascalCase） | 三件套 + `Page_Load`/`IsPostBack` |
-| **Core** | **RazorPages** | **TagHelper** `<f:Grid>`（PascalCase） | 两件套（无 designer）+ `OnGet`/`OnPost` |
+| **Core** | **RazorForms**（Core 推荐） | **TagHelper** `<f:Grid>`（PascalCase） | `partial` 页面模型 + `Page_Load`/`IsPostBack` |
+| **Core** | **RazorPages** | **TagHelper** `<f:Grid>`（PascalCase） | 原生页面模型 + `OnGet`/`OnPost` |
 | **Java** | Spring Boot | **Thymeleaf 方言** `<f:grid>`（kebab-case） | 两件套（`.html` + 页面类 `.java`，无 designer）+ `Page_Load`/`isPostBack()` |
 
 > **RazorForms 与 RazorPages 共用 TagHelper 标签语法**（`<f:Grid>`/`<f:RenderField>` 等标签名、列属性相同），但**不是完全相同**——**数据初始化与事件挂接的推荐写法不同**：
@@ -33,7 +33,7 @@
 
 ## 开始前（Before You Start）—— 先判定"哪个模式"
 
-> 判定线索：`.aspx` → **Pro（WebForms）**；`Controllers/` + `Views/*/Index.cshtml` 且用 `Html.F()` → **Core-MVC**；`Pages/*.cshtml` 用 `<f:Grid>` 时，核查全局 `EnableRazorForms` 和继承链上的 `[NoRazorForms]`，据此区分 **Core-RazorForms** 与原生 **Core-RazorPages**。RazorPages 不生成 `.designer.cs`；Core RazorForms 页面没有可声明控件字段时，也可能不生成该文件，因此不能仅凭文件缺失判定模式。纯前端 `.html` → **F.js**；`.html` 里 `<html xmlns:f="http://fineui.com/java">` + 小写 `<f:grid>`、`pom.xml`/`mvnw`、页面类 `.java` 带 `@FineUIPage(...)` + `extends FineUIPageBase` → **Java（Spring Boot）**。
+> 判定线索：`.aspx` → **Pro（WebForms）**；`Controllers/` + `Views/*/Index.cshtml` 且用 `Html.F()` → **Core-MVC**；`Pages/*.cshtml` 用 `<f:Grid>` 时，核查全局 `EnableRazorForms` 和继承链上的 `[NoRazorForms]`，据此区分 **Core-RazorForms** 与原生 **Core-RazorPages**。启用[源生成器](../foundation/references/razorforms-fields.md)的 RazorForms 页面即使有控件字段，也可以没有 `.cshtml.designer.cs`，不能据此判断模式。纯前端 `.html` → **F.js**；`.html` 里 `<html xmlns:f="http://fineui.com/java">` + 小写 `<f:grid>`、`pom.xml`/`mvnw`、页面类 `.java` 带 `@FineUIPage(...)` + `extends FineUIPageBase` → **Java（Spring Boot）**。
 
 再确认：**数据从哪来？**（本地内联 / 服务端）**要不要编辑？要不要选择？**
 
@@ -98,7 +98,7 @@ protected void Page_Load(object sender, EventArgs e) {
 </f:Grid>
 ```
 ```csharp
-// ④后台 Grid.cshtml.cs（partial，配 designer.cs）
+// ④ 后台 Grid.cshtml.cs，表格字段由源生成器或项目原有的工具提供。
 protected void Page_Load(object sender, EventArgs e) {
     if (!IsPostBack) { Grid1.DataSource = GetDataTable(); Grid1.DataBind(); }
 }
@@ -220,7 +220,7 @@ public class Grid extends FineUIPageBase {
    - **RazorForms**：后台 `Page_Load`（`!IsPostBack`）里 `Grid1.DataSource=...; Grid1.DataBind();`，`<f:Grid>` 标签**不写** `DataSource`。
    - **RazorPages**：标签上内联 `DataSource="@Model.GetXxx()"`。
    - **Java（同 RazorForms 范式）**：页面类 `Page_Load`（`!isPostBack()`）里 `Grid1.setDataSource(list); Grid1.dataBind();`，`<f:grid>` 标签**不写** `data-source`；控件字段**手动在类里声明**（`com.fineui.java.core.controls.Grid Grid1;`，字段名 = 标签 `id`）；事件/命令处理器**返回 `void`**（如 `public void Grid1_PageIndexChanged(Object sender, GridPageEventArgs e)`）。
-6. **RazorForms vs RazorPages（同为 TagHelper，但后台模型不同）**：RazorForms 页面模型是 `partial`，声明控件字段时会有 `.cshtml.designer.cs`；后台继承项目现有的 RazorForms 页面基类（官方示例为 `PageBase`，它继承 FineUI.Core 的 `FineUIPageBase`），首屏与控件回发都执行 `Page_Init`，控件绑定后用 `Page_Load`/`IsPostBack`，事件写 `OnClick="方法名"`；同步控件事件返回 `void`，按钮点击示例为 `protected void 方法名(object sender, EventArgs e)`，分页、排序、行命令等则使用各自的专用 `EventArgs`，新页面优先采用这套写法；Core v16.1.1 也支持本页旧 OnPost 返回 UIHelper.Result()，详见 [旧事件兼容](../foundation/references/razorforms-compatibility.md)。RazorPages 是无 designer 的页面与模型两件套，使用原生 `OnGet`/`OnPostXxx` 和 `OnClick="@Url.Handler(\"方法名\")"`，`OnPostXxx` 返回 `IActionResult` 和 `UIHelper.Result()`；**Java 两件套（`.html` + `.java`，无 designer）、`Page_Init`/`Page_Load`/`isPostBack()`、`on-click="方法名"`、`@FineUIPage("area/page")` 定路由。**
+6. **RazorForms vs RazorPages（同为 TagHelper，但后台模型不同）**：RazorForms 的控件字段合并到 `partial` 页面模型，使用[源生成器](../foundation/references/razorforms-fields.md)时无需维护磁盘上的设计文件。后台继承项目现有的 RazorForms 页面基类（官方示例为 `PageBase`，它继承 FineUI.Core 的 `FineUIPageBase`），首屏与控件回发都执行 `Page_Init`，控件绑定后用 `Page_Load`/`IsPostBack`，事件写 `OnClick="方法名"`；同步控件事件返回 `void`，按钮点击示例为 `protected void 方法名(object sender, EventArgs e)`，分页、排序、行命令等则使用各自的专用 `EventArgs`，新页面优先采用这套写法；Core v16.1.1 也支持本页旧 OnPost 返回 UIHelper.Result()，详见 [旧事件兼容](../foundation/references/razorforms-compatibility.md)。原生 RazorPages 使用 `OnGet`/`OnPostXxx` 和 `OnClick="@Url.Handler(\"方法名\")"`，`OnPostXxx` 返回 `IActionResult` 和 `UIHelper.Result()`；**Java 两件套（`.html` + `.java`，无 designer）、`Page_Init`/`Page_Load`/`isPostBack()`、`on-click="方法名"`、`@FineUIPage("area/page")` 定路由。**
 7. **新代码只使用三栈共有列**：普通列用 `RenderField`，布尔展示列用 `RenderCheckField`，另有 `RowNumberField`、`GroupField` 及 `RenderField.Commands`。不要根据 FineUI.Pro 的历史示例生成仅 Pro 存在的服务端渲染列。
 8. **行选择统一使用稳定行 ID**：初始化、读取与服务端主动选中都先设置 `DataIDField` / `data-id-field`，再使用 `SelectedRowID` / `SelectedRowIDArray` / `getSelectedRowIDArray()`。Pro/Core 的 `SelectedRowIndex` / `SelectedRowIndexArray` 已废弃，只用于识别和迁移旧代码；Java 已直接删除同名 getter/setter 与模板属性。读取选中行数据时，Pro / Core-RazorForms 调 `Grid1.GetSelectedDataKeys()`，Java 调 `Grid1.getSelectedDataKeys()`；必须让 `DataKeyNames` / `_DataKeyNames` / `data-key-names` 包含行 ID 字段。数据库分页跨页选择或敏感业务只取稳定行 ID，再查询数据库。详见 [references/selection.md](references/selection.md)。
 9. **三个"分组/层级"概念别混**：**多表头**（列的分组，`GroupField`，[header.md](references/header.md)）≠ **行分组**（数据行按字段分组，`EnableRowGroup`，[row-group.md](references/row-group.md)）≠ **树表格**（行父子层级，`EnableTree`，[tree-grid.md](references/tree-grid.md)）。用户说"分组"时先确认是哪一种。

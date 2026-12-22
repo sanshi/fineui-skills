@@ -184,7 +184,7 @@ Core 新项目的 `appsettings.json` 同时关闭两类危险兼容入口：
 
 ---
 
-## 4) Core-RazorForms —— TagHelper（三件套：cshtml + cshtml.cs(partial) + designer）
+## 4) Core-RazorForms —— TagHelper 与 partial 页面模型
 
 ```cshtml
 @page
@@ -196,15 +196,18 @@ Core 新项目的 `appsettings.json` 同时关闭两类危险兼容入口：
 }
 ```
 ```csharp
-// Hello.cshtml.cs（partial，WebForms 风格）
-public partial class HelloModel : PageBase {
-    protected void Page_Load(object sender, EventArgs e) { }
-    protected void btnHello_Click(object sender, EventArgs e) {
+// Hello.cshtml.cs
+public partial class HelloModel : PageBase
+{
+    protected void btnHello_Click(object sender, EventArgs e)
+    {
         Alert.Show("你好 FineUI！", MessageBoxKind.Warning);
     }
 }
-// Hello.cshtml.designer.cs（自动生成）：protected FineUI.Core.Button btnHello;
 ```
+
+维护 `Hello.cshtml` 和 `Hello.cshtml.cs` 即可。启用源生成器后，编译器为 `HelloModel` 生成 `btnHello` 字段。旧项目按原来的 BAT 流程维护设计文件。不要再手写同名字段，详见[控件字段与源生成器](razorforms-fields.md)。
+
 PageManager 的输出仍在 `Pages/Shared/_Layout.cshtml`（`@F.PageManager` + `@F.RenderCss()`/`@F.RenderScript()`，结构与 MVC 版一致）。配置赋值统一放在后台：应用基类的 `OnPageHandlerExecuting` 在首屏和控件回发时调用 `AppPageManagerInitializer.Initialize(PageManager.Instance, Request)`；RazorForms 单页在 `Page_Init` 使用 `PageManager.Instance` 属性赋值（MVC 用返回视图的 Action，原生 RazorPages 用 `OnGet`）。不要将 Cookie 初始化再放回布局，避免覆盖已经确定的单页配置。
 
 ---
@@ -298,8 +301,8 @@ public class HelloPage extends FineUIPageBase {
 | 维度 | Pro (WebForms) | Core-MVC | Core-RazorForms | Core-RazorPages | Java (Spring Boot) |
 |------|----------------|----------|-----------------|-----------------|--------------------|
 | 页面语法 | `.aspx` `<f:...>` | `Index.cshtml` Fluent | `.cshtml` TagHelper | `.cshtml` TagHelper | `.html` Thymeleaf `<f:xxx>` |
-| 文件件数 | 3（aspx/cs/designer） | 2（cshtml + Controller） | 3（cshtml/cs/designer） | 2（cshtml/cs） | 2（html + 页面类 java） |
-| 后置基类·方法 | `PageBase`·`Page_Load` | Controller·`Index()`+`[HttpPost]` | `PageBase`(partial)·`Page_Init`+`Page_Load` | `PageBase`·`OnGet`+`OnPostXxx` | `FineUIPageBase`·`Page_Init`+`Page_Load` |
+| 文件件数 | 3（aspx/cs/designer） | 2（cshtml + Controller） | 2（cshtml/cs），旧工具另生成设计文件 | 2（cshtml/cs） | 2（html + 页面类 java） |
+| 后置基类·方法 | `PageBase`·`Page_Load` | Controller·`Index()`+`[HttpPost]` | `partial` 模型继承 `PageBase`·`Page_Init`+`Page_Load` | `PageBase`·`OnGet`+`OnPostXxx` | `FineUIPageBase`·`Page_Init`+`Page_Load` |
 | 事件绑定 | `OnClick="方法名"` | `Url.Action("...")` | `OnClick="方法名"` | `@Url.Handler("...")` | `on-click="方法名"` |
 | 回发结尾 | 无返回（void） | `return UIHelper.Result()` | 无返回（void） | `return UIHelper.Result()` | 无返回（void） |
 | **PageManager 位置** | **页面内 `<f:PageManager>`** | 共享 `_Layout` `@F.PageManager` | 共享 `_Layout` `@F.PageManager` | 共享 `_Layout` `@F.PageManager` | 母版 `<f:styles>`/`<f:scripts>` + Initializer bean |
