@@ -28,7 +28,7 @@
 
 先确认项目模式与准确产品版本，再查对应的在线资料和同模式示例。读取顺序见 [在线资料](references/agent-tools.md)；官网不可访问时继续使用本分类与项目中的证据，不推测已经核对过的 API。
 
-> 判定线索：纯前端 `.html` + `F.create` → **F.js**；`.aspx` + `<f:Xxx runat="server">` → **Pro**；`Controllers/` + `Views/*/Index.cshtml` 用 `Html.F()` → **Core-MVC**；`Pages/*.cshtml` + `<f:Xxx>` 标签 → **Core-RazorForms** 或 **Core-RazorPages**，以全局 EnableRazorForms 和服务器类上的可继承 `[NoRazorForms]` 为准。启用[源生成器](references/razorforms-fields.md)的 RazorForms 页面即使有控件字段，也可以没有 `.cshtml.designer.cs`，不能据此判断模式；`.html` 里 `<html xmlns:f="http://fineui.com/java">` + `<f:xxx>` 小写标签、`pom.xml`/`mvnw` + 页面类带 `@FineUIPage` → **Java（Spring Boot）**。
+> 判定线索：纯前端 `.html` + `F.create` → **F.js**；`.aspx` + `<f:Xxx runat="server">` → **Pro**；`Controllers/` + `Views/*/Index.cshtml` 用 `Html.F()` → **Core-MVC**；`Pages/*.cshtml` + `<f:Xxx>` 标签 → **Core-RazorForms** 或 **Core-RazorPages**，以全局 EnableRazorForms 和服务器类上的可继承 `[NoRazorForms]` 为准。RazorForms 在编译时生成字段的情况下，页面旁可以没有 `.cshtml.designer.cs`，不能凭文件判断模式。详见[设计时字段的自动生成](references/razorforms-fields.md)；`.html` 里 `<html xmlns:f="http://fineui.com/java">` + `<f:xxx>` 小写标签、`pom.xml`/`mvnw` + 页面类带 `@FineUIPage` → **Java（Spring Boot）**。
 
 混合项目全局开启 Core RazorForms 时，需要原生 RazorPages 行为的页面使用可继承的 `[NoRazorForms]` 类标记，不生成 PageManager 每页模式 setter。独立上传、下载和 JSON 接口无需标记；三种 Core 共用 UI JSON，但原生模式不使用 Core RazorForms 的控件状态恢复和模板重跑。具体骨架与请求边界见下方 page-scaffold、events-postback。
 
@@ -63,7 +63,7 @@ F.create({ type: 'Panel', renderTo: '#wrap', id: 'Panel1', title: '面板', body
 | [客户端资源](references/client-resources.md) | 区分 v16.2、v16.3 和 v16.4 的文件名与 jQuery 依赖，动态创建、分包、语言包 |
 | [references/page-scaffold.md](references/page-scaffold.md) | 最小页面骨架、PageManager 位置、Region/ViewPort 布局、共享 `_Layout` |
 | [references/events-postback.md](references/events-postback.md) | `ClickHandler`、服务端事件、Core RazorForms 同步／异步事件命名、`F.customEvent` 按名称映射、后台事件授权、Pro 两个兼容开关与 Grid 行命令 |
-| [references/razorforms-fields.md](references/razorforms-fields.md) | Core RazorForms 字段生成、NuGet 和 DLL 配置、BAT 兼容与迁移 |
+| [设计时字段的自动生成](references/razorforms-fields.md) | Core RazorForms 编译时生成、NuGet 和 DLL 配置、BAT 兼容与迁移 |
 | [references/razorforms-compatibility.md](references/razorforms-compatibility.md) | Core v16.1.1 本页旧事件、对象绑定兜底和 UIHelper 边界 |
 | [references/rawhtml.md](references/rawhtml.md) | 可信 HTML：`F.rawHtml` / `XxxRawHtml` / `new RawHtml(...)` |
 

@@ -206,7 +206,7 @@ public partial class HelloModel : PageBase
 }
 ```
 
-维护 `Hello.cshtml` 和 `Hello.cshtml.cs` 即可。启用源生成器后，编译器为 `HelloModel` 生成 `btnHello` 字段。旧项目按原来的 BAT 流程维护设计文件。不要再手写同名字段，详见[控件字段与源生成器](razorforms-fields.md)。
+维护 `Hello.cshtml` 和 `Hello.cshtml.cs` 即可。启用编译时自动生成后，编译器会为 `HelloModel` 补上 `btnHello` 字段。旧项目按原来的 BAT 流程维护设计文件。不要再手写同名字段，详见[设计时字段的自动生成](razorforms-fields.md)。
 
 PageManager 的输出仍在 `Pages/Shared/_Layout.cshtml`（`@F.PageManager` + `@F.RenderCss()`/`@F.RenderScript()`，结构与 MVC 版一致）。配置赋值统一放在后台：应用基类的 `OnPageHandlerExecuting` 在首屏和控件回发时调用 `AppPageManagerInitializer.Initialize(PageManager.Instance, Request)`；RazorForms 单页在 `Page_Init` 使用 `PageManager.Instance` 属性赋值（MVC 用返回视图的 Action，原生 RazorPages 用 `OnGet`）。不要将 Cookie 初始化再放回布局，避免覆盖已经确定的单页配置。
 

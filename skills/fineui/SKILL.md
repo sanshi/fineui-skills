@@ -1,6 +1,6 @@
 ---
 name: fineui
-description: 帮助开发者在 F.js、FineUI.Pro、FineUI.Core 和 FineUI.Java 项目中选择正确开发模式、查找官方用法并实现页面、控件、主题或升级。涉及 FineUI 的页面、RazorForms 源生成器、设计时文件迁移、表格选区、Excel 导出、表单、布局、树、窗口、按钮、主题、脚本依赖及版本迁移时使用。
+description: 帮助开发者在 F.js、FineUI.Pro、FineUI.Core 和 FineUI.Java 项目中选择正确开发模式、查找官方用法并实现页面、控件、主题或升级。涉及 FineUI 的页面、RazorForms 设计时字段、源生成器、设计时文件迁移、表格选区、Excel 导出、表单、布局、树、窗口、按钮、主题、脚本依赖及版本迁移时使用。
 metadata:
   author: FineUI
   version: "16.4.1"
@@ -20,7 +20,7 @@ metadata:
 
 | 任务 | 入口 |
 |------|------|
-| Core RazorForms 后台找不到控件字段、启用源生成器、保留 BAT 或迁移设计时文件 | [控件字段与源生成器](references/foundation/references/razorforms-fields.md) |
+| Core RazorForms 后台找不到控件字段、启用编译时生成、保留 BAT 或迁移设计时文件 | [设计时字段的自动生成](references/foundation/references/razorforms-fields.md) |
 | Core RazorForms 兼容旧 Url.Handler、OnPost、Parameter | [旧事件兼容](references/foundation/references/razorforms-compatibility.md) |
 | 页面骨架、开发模式、事件与回发、可信 HTML | [基础与模式](references/foundation/overview.md) |
 | jQuery 依赖、全量包、分包、语言包、脚本动态创建 | [客户端资源](references/foundation/references/client-resources.md) |

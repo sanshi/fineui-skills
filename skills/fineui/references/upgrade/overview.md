@@ -45,7 +45,7 @@ Java 首发为 v16.0，历史 C# 变化不套到 Java。涉及 v9 及以前或�
 
 ## 第三步，验证和回退
 
-- **构建**。Core 重编公共库、宿主和 Razor 视图，按项目需要使用 `dotnet build -p:RazorCompileOnBuild=true`，Core RazorForms 先查[控件字段与源生成器](../foundation/references/razorforms-fields.md)。已开启源生成器时直接编译，仍用 BAT 时按原流程更新设计文件。`RazorCompileOnBuild` 与字段生成开关彼此独立，升级包不会自动迁移。Pro 用 Visual Studio MSBuild，另验证 ASPX 页面编译。Java 用项目的 Maven Wrapper 或 Gradle 重新构建。纯 JS 检查生产资源入口。
+- **构建**。Core 重编公共库、宿主和 Razor 视图，按项目需要使用 `dotnet build -p:RazorCompileOnBuild=true`，Core RazorForms 先查[设计时字段的自动生成](../foundation/references/razorforms-fields.md)。已开启源生成器时直接编译，仍用 BAT 时按原流程更新设计文件。`RazorCompileOnBuild` 与字段生成开关彼此独立，升级包不会自动迁移。Pro 用 Visual Studio MSBuild，另验证 ASPX 页面编译。Java 用项目的 Maven Wrapper 或 Gradle 重新构建。纯 JS 检查生产资源入口。
 - **页面**。分别验证首屏、第二次连续回发、弹窗子页、验证失败后再提交、翻页重绑和窄容器。看请求与控制台，确认一次操作仅执行预期次数。HTTP 200 还需核对内容和页面实际变化。
 - **数据**。对同一份测试记录比对保存前后、重新查询及下载结果。重点检查空值与零、精度、日期、行 ID、HTML 内容和隐藏属性。未验证项明确列出原因，不能将静态检查当成业务验证。
 - **回退**。新版本出现异常时保留复现步骤及脱敏日志，同步回退应用、依赖与静态资源，刷新已打开页签。保存请求结果不明确时先查询实际写入记录，避免自动重放。部署回退不会自动撤销业务数据变化。

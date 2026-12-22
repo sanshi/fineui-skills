@@ -1,11 +1,17 @@
-# Core RazorForms 控件字段与源生成器
+# 设计时字段的自动生成
 
-处理后台找不到 `Grid1`、设计文件重复、构建服务器缺字段，或用户希望从 BAT 迁移时，先查当前 Web 项目的配置。**升级 FineUI.Core 和迁移设计文件是两个独立操作。** 普通页面修改应沿用现有方式，避免擅自切换开关或删除文件。
+适用于 Core RazorForms。处理后台找不到 `Grid1`、设计文件重复、构建服务器缺字段，或用户希望从 BAT 迁移时，先查当前 Web 项目的配置。**升级 FineUI.Core 和迁移设计文件是两个独立操作。** 普通页面修改应沿用现有方式，避免擅自切换开关或删除文件。
 
-## 先判断页面和项目
+## 设计时字段有什么用？
+
+页面标签中的固定 ID 对应页面模型的同名控件字段。例如 `<f:Grid ID="Grid1">` 对应 `protected FineUI.Core.Grid Grid1;`，后台可直接给 `Grid1.DataSource` 赋值。字段声明与业务代码合并到同一个 `partial` 类中，避免再手写同名字段。
+
+## 编译时自动生成（推荐）
+
+新项目推荐在编译时生成设计时字段。C# 编译器运行 FineUI.Core 的 Roslyn 源生成器，生成的代码直接参与编译。老项目可以继续用 BAT 在页面旁生成 `*.cshtml.designer.cs`。先按下列步骤判断当前项目采用的方式。
 
 1. 检查应用的 `EnableRazorForms`、页面模型和基类上的 `[NoRazorForms]`，确认运行时的请求流程。不能根据 `.designer.cs` 是否存在来区分 RazorForms 和原生 Razor Pages。
-2. 核对实际引用的 FineUI.Core 版本和来源。新项目优先使用支持源生成器的版本。框架默认关闭 `FineUIRazorFormsGenerateDesigner`，新版官方 RazorForms 的 Examples、EmptyProject、QuickStart 和两套 AppBox 已在项目中显式开启。不要假定所有版本都包含生成器。
+2. 核对实际引用的 FineUI.Core 版本和来源。框架默认关闭 `FineUIRazorFormsGenerateDesigner`，新版官方 RazorForms 的 Examples、EmptyProject、QuickStart 和两套 AppBox 已在项目中显式开启。不要假定所有版本都包含生成器。
 3. 查 Web 项目的 `.csproj`、`Directory.Build.props` 和 `Directory.Build.targets`，留意按配置和目标框架设置的条件。对于可信项目，可用支持 `-getProperty` 的 MSBuild 查看实际值。将下面的项目名换成本项目的文件名。
 
 ```powershell
@@ -21,7 +27,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 
 本流程只适用于 Core RazorForms。Pro 的 WebForms 设计文件仍按项目原方式维护，Java 在页面类中声明字段。不要给 MVC、普通 Razor Pages 或其他产品套用此开关。
 
-## 新项目使用源生成器
+## 如何启用自动生成？
 
 在 Web 项目 `.csproj` 的 `Project` 下设置开关，按项目现有引用方式选择一条路径。
 
@@ -44,21 +50,23 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 
 无需打开 Visual Studio 或启动 Node.js 监听。`RazorCompileOnBuild=false` 仍可生成字段，发布时另行检查视图是否已编译或可在运行时编译。默认不会把生成的 C# 文件写回 `Pages`。
 
-## 后台找不到字段时
-
-- 对照标签和后台。`<f:Grid ID="Grid1">` 对应 `Grid1`，页面模型应为顶层、非泛型的 `partial class`，确认页面声明了与模型一致的 `@model`。动态 ID、无 ID 和后台动态创建的控件不会自动生成字段。
-- 检查页面输入。`FineUIRazorFormsPage` 是显式清单，设置后只处理列出的页面。`FineUIRazorFormsExclude` 排除指定页面。旧的 `@* NoRazorForms *@` 设计时注释也会排除生成。模型的 `[NoRazorForms]` 只控制运行时流程。
-- 按诊断定位。`FUIRF001` 检查模型能否合并，`FUIRF002` 检查同 ID 不同类型，`FUIRF003` 检查旧文件或同名成员，`FUIRF004` 提醒核对 `@model`，`FUIRF005` 检查多个页面共用模型。
-- 改名后同步更新后台引用并重新编译。若编译通过但字段为 `null`，先查访问时机。模板执行后才绑定控件实例，通常在 `Page_Load` 或控件事件中使用。
-
-## 保留 BAT 或按需迁移
+## 老项目使用 BAT 生成设计时文件
 
 带有 `tools/generate-designers.mjs` 的老项目可先运行 `node tools/generate-designers.mjs --check` 只读检查。需要更新时使用项目原有的 `生成并监听设计时文件.bat`，或执行一次 `node tools/generate-designers.mjs`。先核对手工改动，检查生成差异，再编译。没有可生成字段的页面无需空文件。
+
+## 如何迁移到新的生成方式？
 
 用户要求迁移时，先更新到提供源生成器的版本，备份工作并验证原项目能编译。停止 BAT、构建前任务和持续集成中的旧生成步骤。保留旧文件和原开关供工具比对。
 
 1. 用 Windows x64 迁移工具选择可信的 Web 项目 `.csproj`。直接引用企业版 DLL 时，按提示选择包含匹配运行库和 `RazorForms` 目录的解压根目录。
 2. 核对副本中 Debug、Release 的编译结果、逐个字段及待移动的文件。发现手写成员先移入自行维护的 `partial` 类。确认清单后再迁移。
-3. 迁移后重新编译，测试一次实际控件回发，并在干净的构建环境中检查依赖。需要撤销时用「恢复备份」选择`.csproj` 同级 `FineUI设计时文件备份` 下对应时间目录中的 `迁移清单.dat`，恢复后重新编译并按需重启旧任务。不要提交或发布备份。
+3. 迁移后重新编译，测试一次实际控件回发，并在干净的构建环境中检查依赖。需要撤销时用「恢复备份」选择 `.csproj` 同级 `FineUI设计时文件备份` 下对应时间目录中的 `迁移清单.dat`，恢复后重新编译并按需重启旧任务。不要提交或发布备份。
 
-参考[控件字段与源生成器](https://fineui.com/docs/FineUICore_RazorForms/4000_designer_generation_tool/)和[RazorForms 设计时文件迁移工具](https://fineui.com/blog/2026/12/20261222_razorforms_designer_migration/)。
+参考[设计时字段的自动生成](https://fineui.com/docs/FineUICore_RazorForms/4000_designer_generation_tool/)和[RazorForms 设计时文件迁移工具](https://fineui.com/blog/2026/12/20261222_razorforms_designer_migration/)。
+
+## 常见问题
+
+- 后台找不到字段时，先核对固定 ID 和页面模型。模型应为顶层、非泛型的 `partial class`，确认页面声明了与模型一致的 `@model`。动态 ID、无 ID 和后台动态创建的控件不会自动生成字段。
+- 检查页面输入。`FineUIRazorFormsPage` 是显式清单，设置后只处理列出的页面。`FineUIRazorFormsExclude` 排除指定页面。旧的 `@* NoRazorForms *@` 设计时注释也会排除生成。模型的 `[NoRazorForms]` 只控制运行时流程。
+- 按诊断定位。`FUIRF001` 检查模型能否合并，`FUIRF002` 检查同 ID 不同类型，`FUIRF003` 检查旧文件或同名成员，`FUIRF004` 提醒核对 `@model`，`FUIRF005` 检查多个页面共用模型。
+- 改名后同步更新后台引用并重新编译。若编译通过但字段为 `null`，先查访问时机。模板执行后才绑定控件实例，通常在 `Page_Load` 或控件事件中使用。

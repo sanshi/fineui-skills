@@ -22,7 +22,7 @@ FineUI 有 **4 部署栈**（F.js / Pro / Core / Java），其中 **Core 含 3 �
 - 纯前端 `.html` + `F.create` → **F.js**
 - `.aspx` + `<f:Xxx runat="server">` → **Pro（WebForms）**
 - `Controllers/` + `Views/*/Index.cshtml` 且用 `Html.F()` → **Core-MVC**
-- `Pages/*.cshtml` + `<f:Xxx>` 标签：检查应用级 EnableRazorForms 和模型类/共同基类上的 `[NoRazorForms]`：全局开启且未标记 → **Core-RazorForms**；全局关闭或有可继承标记 → **Core-RazorPages**。启用[源生成器](razorforms-fields.md)的 RazorForms 页面即使有控件字段，也可以没有 `.cshtml.designer.cs`，不能据此判断模式。
+- `Pages/*.cshtml` + `<f:Xxx>` 标签：检查应用级 EnableRazorForms 和模型类/共同基类上的 `[NoRazorForms]`：全局开启且未标记 → **Core-RazorForms**；全局关闭或有可继承标记 → **Core-RazorPages**。RazorForms 在编译时生成字段的情况下，页面旁可以没有 `.cshtml.designer.cs`，不能凭文件判断模式。详见[设计时字段的自动生成](razorforms-fields.md)。
 - `.html` 里 `<html xmlns:f="http://fineui.com/java">` + `<f:xxx>` 小写标签、`layout:decorate`；`pom.xml`/`mvnw`；页面类 `.java` 带 `@FineUIPage(...)` + `extends FineUIPageBase` → **Java（Spring Boot）**
 
 ## 前台写法差异（同一个组件，各写法）
