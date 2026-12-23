@@ -38,7 +38,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 ```
 
 - **社区 NuGet 或企业本地 NuGet**。用 `PackageReference` 直接引用支持生成器的包，保留 `build` 资产并还原。无需另加生成器引用。
-- **企业版直接引用 DLL**。保留 `FineUI.Core.dll`，从同一企业包取得 `RazorForms/FineUI.Core.SourceGenerator.dll` 和 `RazorForms/FineUI.Core.RazorForms.targets`。若复制到 Web 项目的 `Libs/RazorForms` 目录，在开关之后、`Project` 下添加下面的导入。生成器由编译器加载，不作为普通运行库引用。
+- **企业版直接引用 DLL**。保留 `FineUI.Core.dll`，从同一企业包取得 `RazorForms/FineUI.Core.RazorForms.SourceGenerator.dll` 和 `RazorForms/FineUI.Core.RazorForms.targets`。若复制到 Web 项目的 `Libs/RazorForms` 目录，在开关之后、`Project` 下添加下面的导入。生成器由编译器加载，不作为普通运行库引用。
 - **本地项目引用**。只引用 `FineUI.Core.csproj` 不够。沿用配套的 `Directory.Build.targets`，检查 `FineUIUseLocalSource`、`FineUILocalProject` 和生成器工程路径 `FineUILocalGeneratorProject`。不要混用包、企业 DLL 和源码的构建配置。
 
 仅直接引用企业版 DLL 的示例，路径按项目实际目录调整。
@@ -59,7 +59,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 用户要求迁移时，先更新到提供源生成器的版本，备份工作并验证原项目能编译。停止 BAT、构建前任务和持续集成中的旧生成步骤。保留旧文件和原开关供工具比对。
 
 1. 用 Windows x64 迁移工具选择可信的 Web 项目 `.csproj`。直接引用企业版 DLL 时，按提示选择包含匹配运行库和 `RazorForms` 目录的解压根目录。
-2. 核对副本中 Debug、Release 的编译结果、逐个字段及待移动的文件。发现手写成员先移入自行维护的 `partial` 类。确认清单后再迁移。
+2. 核对副本中 Debug、Release 的编译结果及待移动的文件。过期字段、字段类型变化等可通过「查看差异」核对，试编译通过即可继续，无需预先重跑 BAT。设计文件中含额外代码会要求单独确认，先把需要的手写成员移入自行维护的 `partial` 类。差异保存在本次备份中的 `字段差异.txt`。
 3. 迁移后重新编译，测试一次实际控件回发，并在干净的构建环境中检查依赖。需要撤销时用「恢复备份」选择 `.csproj` 同级 `FineUI设计时文件备份` 下对应时间目录中的 `迁移清单.dat`，恢复后重新编译并按需重启旧任务。不要提交或发布备份。
 
 参考[设计时字段的自动生成](https://fineui.com/docs/FineUICore_RazorForms/4000_designer_generation_tool/)和[RazorForms 设计时文件迁移工具](https://fineui.com/blog/2026/12/20261222_razorforms_designer_migration/)。
