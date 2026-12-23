@@ -10,7 +10,7 @@
 
 新项目推荐在编译时生成设计时字段。C# 编译器运行 FineUI.Core 的 Roslyn 源生成器，生成的代码直接参与编译。老项目可以继续用 BAT 在页面旁生成 `*.cshtml.designer.cs`。先按下列步骤判断当前项目采用的方式。
 
-1. 检查应用的 `EnableRazorForms`、页面模型和基类上的 `[NoRazorForms]`，确认运行时的请求流程。不能根据 `.designer.cs` 是否存在来区分 RazorForms 和原生 Razor Pages。
+1. 检查应用的 `EnableRazorForms`、页面模型和基类上的 `[NoRazorForms]`，确认页面模式。在启用编译时自动生成的项目中，模型直接声明或从基类继承该特性时，使用原生请求流程，并跳过字段生成。即使有固定 ID 也无需为此添加 `partial`。不能根据 `.designer.cs` 是否存在来区分 RazorForms 和原生 Razor Pages。
 2. 核对实际引用的 FineUI.Core 版本和来源。框架默认关闭 `FineUIRazorFormsGenerateDesigner`，新版官方 RazorForms 的 Examples、EmptyProject、QuickStart 和两套 AppBox 已在项目中显式开启。不要假定所有版本都包含生成器。
 3. 查 Web 项目的 `.csproj`、`Directory.Build.props` 和 `Directory.Build.targets`，留意按配置和目标框架设置的条件。对于可信项目，可用支持 `-getProperty` 的 MSBuild 查看实际值。将下面的项目名换成本项目的文件名。
 
@@ -66,7 +66,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 
 ## 常见问题
 
-- 后台找不到字段时，先核对固定 ID 和页面模型。模型应为顶层、非泛型的 `partial class`，确认页面声明了与模型一致的 `@model`。动态 ID、无 ID 和后台动态创建的控件不会自动生成字段。
-- 检查页面输入。`FineUIRazorFormsPage` 是显式清单，设置后只处理列出的页面。`FineUIRazorFormsExclude` 排除指定页面。旧的 `@* NoRazorForms *@` 设计时注释也会排除生成。模型的 `[NoRazorForms]` 只控制运行时流程。
+- 需要生成字段的 RazorForms 页面先核对固定 ID 和页面模型。模型应为顶层、非泛型的 `partial class`，确认页面声明了与模型一致的 `@model`。动态 ID、无 ID 和后台动态创建的控件不会自动生成字段。
+- 对于原生页面，先检查模型和基类上的 `[NoRazorForms]`。迁移时如果旧代码依赖该页的设计时字段，请先保留旧文件，核对副本编译错误和字段差异。不要为恢复字段而移除特性，否则会改变页面的请求处理流程。
 - 按诊断定位。`FUIRF001` 检查模型能否合并，`FUIRF002` 检查同 ID 不同类型，`FUIRF003` 检查旧文件或同名成员，`FUIRF004` 提醒核对 `@model`，`FUIRF005` 检查多个页面共用模型。
 - 改名后同步更新后台引用并重新编译。若编译通过但字段为 `null`，先查访问时机。模板执行后才绑定控件实例，通常在 `Page_Load` 或控件事件中使用。
