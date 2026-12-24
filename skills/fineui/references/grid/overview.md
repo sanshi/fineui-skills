@@ -21,7 +21,7 @@
 
 ## 判断版次
 
-服务端项目先核对版次。普通编辑、锁列、行扩展、延迟渲染可使用社区版；网址数据源、过滤、行列移动、行分组、大数据和 v16.4.0 框选等功能需企业版。纯 JS 按交付包核对。基本选择和编辑不必引入剪贴板功能，具体模块见[客户端资源](../foundation/references/client-resources.md)。
+服务端项目先核对版次。普通编辑、锁列、行扩展、延迟渲染可使用社区版；网址数据源、表头过滤、本页查找、行列移动、行分组、大数据和 v16.4.0 框选等功能需企业版。纯 JS 按交付包核对。基本选择和编辑不必引入剪贴板功能，具体模块见[客户端资源](../foundation/references/client-resources.md)。
 
 ## 何时使用（When to Use）
 
@@ -168,6 +168,7 @@ public class Grid extends FineUIPageBase {
 |------|--------|
 | [references/sorting.md](references/sorting.md) | 客户端/服务端排序、多列排序、按别的字段排、自定义排序函数 |
 | [references/summary.md](references/summary.md) | 合计行：客户端/服务端、当前页/全部、浮动、多行 |
+| [快速过滤与查找](references/quick-filter-find.md) | v16.4.2 起，社区版可快速过滤已加载的记录，企业版还可在当前页定位匹配文字 |
 | [references/filter.md](references/filter.md) | 表头过滤：文本/数字/日期/下拉/复选、多条件、行内过滤、服务端过滤处理 |
 | [references/row-group.md](references/row-group.md) | 行分组：分组头渲染、展开折叠、组内小计 |
 | [references/tree-grid.md](references/tree-grid.md) | 树表格：父子层级行、复选框级联、图标、分页 |

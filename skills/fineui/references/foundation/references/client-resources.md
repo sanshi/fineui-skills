@@ -46,7 +46,9 @@ getPageManager().requireModules(ClientModule.GridCellEditor, ClientModule.Calend
 | 单元格或整行编辑 | `GridCellEditor` | `grid.celleditor` |
 | 锁列、行扩展、延迟渲染 | `GridColumnLock`、`GridRowExpander`、`GridDelayRender` | `grid.columnlock`、`grid.rowexpander`、`grid.delayrender` |
 | 远程下拉候选（企业版） | `DropDownListDataUrl` | `form.dropdownlist.dataurl` |
-| Grid 网址数据源、过滤（企业版） | `GridDataUrl`、`GridFilter` | `grid.dataurl`、`grid.filter` |
+| 表格、树快速过滤（v16.4.2 起） | `GridQuickFilter`、`TreeQuickFilter` | `grid.quickfilter`、`tree.quickfilter` |
+| 表格本页查找、树节点查找（v16.4.2 起，企业版） | `GridFind`、`TreeFind` | `grid.find`、`tree.find` |
+| Grid 网址数据源、表头过滤（企业版） | `GridDataUrl`、`GridFilter` | `grid.dataurl`、`grid.filter` |
 | 选区、统计、复制、单元格菜单（企业版） | `GridCellSelection` | `grid.cellselection` |
 | 剪切、粘贴、填充、整批撤销和重做（企业版） | `GridCellSelectionEdit` | `grid.cellselection.edit` |
 | 行移动、列移动（企业版） | `GridRowMove`、`GridColumnMove` | `grid.rowmove`、`grid.columnmove` |

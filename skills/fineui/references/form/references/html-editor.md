@@ -2,6 +2,10 @@
 
 适用于 FineUI.Pro、Core 三种模式和 Java 的 `HtmlEditor`，F.js 是共同客户端实现。自 v16.2.0 起，默认引擎为 `Editor.Default`（JS 为 `editor: 'default'`），编辑内核使用 ProseMirror，工具栏和编辑区域跟随 FineUI 主题。
 
+v16.4.2 起，内置编辑器、UMEditor、UEditor、CKEditor 和 TinyMCE 均支持禁用。Pro 和 Core 设置 `Enabled=false`，Java 调用 `setEnabled(false)`，纯 JS 创建时使用 `disabled: true`。重新启用后原来的只读设置仍然有效。
+
+Java 创建编辑器前可用 `setOption`、`removeOption` 和 `clearOptions` 调整配置。`getOptions()` 返回只读快照。要修改工具栏，应调用设置方法，直接修改快照不会更新编辑器。
+
 ## 创建与取值
 
 ```html

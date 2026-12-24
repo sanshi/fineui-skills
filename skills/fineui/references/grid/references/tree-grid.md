@@ -4,6 +4,23 @@
 
 > 区分：**这是"表格的行成树"**。独立的 Tree 控件见 `树` 技能；列的分组（多表头）见 [header.md](header.md)；数据行按字段分组见 [row-group.md](row-group.md)。
 
+## 按需渲染和遍历
+
+从 v16.4.2 起，树表格默认在展开时创建子行，收起后移除子行元素。已加载的行数据、勾选值和子目录的展开状态仍保留。原生输入框中的临时值要在收起前写回行数据或另行保存。确实要保留元素时，在创建这张表格时设置 `RenderChildrenOnDemand="false"`。详见[四端迁移与验证](../../upgrade/references/v16.4.2.md)。
+
+例如，统计本页关注的目录时，折叠的子目录也要计算。使用 `forEachPageRow` 可以读到已加载但尚未创建元素的记录。第二个参数从 0 开始，在当前页连续编号。
+
+```js
+const folders = [];
+grid.forEachPageRow((row, index) => {
+    if (row.values.FollowFolder) {
+        folders.push({ id: row.id, number: index + 1 });
+    }
+});
+```
+
+仅操作已创建的元素时保留 `getRowEls()`。遍历全部已加载记录用 `forEachRow`，它会访问其他内存页和被过滤掉的行。遍历所有列用 `forEachColumn`，包括隐藏列和分组列。回调返回 `false` 会停止整次遍历。参见[树表格复选框示例](https://fineui.com/core/demo/#/GridTree/CheckBoxField)。
+
 ## 概念 → 各写法属性名对照
 
 | 概念 | F.js | .NET（Pro / Core-MVC / Core-TagHelper） | Java（Thymeleaf 方言） |

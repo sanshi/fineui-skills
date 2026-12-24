@@ -4,6 +4,8 @@
 
 ## 共同属性
 
+v16.4.2 起，Java 可用 `isEnabled()` / `setEnabled(boolean)` 和 `isHidden()` / `setHidden(boolean)` 读写控件状态。新建组件时若希望隐藏后保留位置，调用 `setHideMode(HideMode.Visibility)`。`NumberBox` 可用 `setNoWheel(true)` 禁止滚轮改值，`Label` 可用 `setAutoScroll(true)` 让超出高度的文字可以滚动查看。
+
 | 概念 | F.js | C#（Pro / Core） | FineUI.Java（Thymeleaf 方言） |
 |------|------|------------------|------------------------------|
 | 字段标签 | `fieldLabel` | `Label` | `label` |
@@ -218,7 +220,7 @@ F.RadioButtonList().ID("rbl2").DataTextField("Name").DataValueField("Id").DataSo
 </f:radio-button-list>
 ```
 ```java
-// FineUI.Java 页面类：读 getSelectedValue()，写 setSelectedValue(...)；运行时加项 addRadioItem(value, text, ...)
+// 回填「男」后，getSelectedValue() 返回选项值 "1"。
 rbl1.setSelectedValue("1");
 String sex = rbl1.getSelectedValue();
 ```
@@ -264,15 +266,21 @@ F.CheckBoxList().ID("cbl1").Label("兴趣").ColumnNumber(3)
 string[] selected = cbl1.SelectedValueArray;   // 如 ["music", "read"]
 ```
 ```java
-// FineUI.Java 页面类：多选值与 Core 一样使用数组
-String[] selected = cbl1.getSelectedValueArray();            // 如 ["music", "read"]
+// v16.4.2 起，首次加载时可在已有的「音乐」和「运动」之后添加「阅读」。
+cbl1.getItems().add("阅读", "read");
 cbl1.setSelectedValueArray(new String[] { "music", "read" });
-cbl1.addCheckItem("read", "阅读", true, false);                   // 运行时加项（值, 文本, ...）
+
+// 选中「音乐」和「阅读」后，读取的值为 ["music", "read"]。
+String[] selected = cbl1.getSelectedValueArray();
 ```
+
+从 v16.4.2 起，Java 的下拉、复选和单选列表都可用 `getItems().add(text, value)`。下拉和单选列表用 `getSelectedItem()` 读取对应项，下拉和复选列表用 `getSelectedItemArray()` 读取多项。需要取消选择时用 `clearSelection()`，仅执行 `getItems().clear()` 会保留选中值。旧接口的参数顺序和越界处理见 [v16.4.2 升级检查](../../upgrade/references/v16.4.2.md)。
 
 ## TimePicker（时间选择）
 
-固定步长的时间下拉列表（区别于 DatePicker 的 time 模式）。`Increment` 间隔分钟数；`MinValue`/`MaxValue` 限制范围（格式 `HH:mm`）。
+v16.4.2 起，Core RazorForms 和 Java 可以在回发时调整 `MinTime` 与 `MaxTime`。Java 使用 `setMinTime(LocalDateTime)`、`setMaxTime(LocalDateTime)`。将某一侧设为 `null` 后，原先配置的 `MinTimeText` 或 `MaxTimeText` 会重新生效。
+
+`Increment` 指定相邻两个候选时间相隔的分钟数。以下示例将预约时间限制在 09:00 到 18:00，每隔一小时提供一个选项。Pro 和 Core 使用 `MinTimeText`、`MaxTimeText`，Java 标签使用 `min-time-text`、`max-time-text`，F.js 使用 `minValue`、`maxValue`。
 
 ```javascript
 // F.js
@@ -280,29 +288,33 @@ cbl1.addCheckItem("read", "阅读", true, false);                   // 运行时
 ```
 ```aspx
 <%-- Pro --%>
-<f:TimePicker runat="server" ID="tp1" Label="预约时间" MinValue="09:00" MaxValue="18:00" Increment="60" />
+<f:TimePicker runat="server" ID="tp1" Label="预约时间"
+    MinTimeText="09:00" MaxTimeText="18:00" Increment="60" />
 ```
 ```csharp
 // Core-MVC（Fluent）
-F.TimePicker().ID("tp1").Label("预约时间").MinValue("09:00").MaxValue("18:00").Increment(60)
+F.TimePicker().ID("tp1").Label("预约时间")
+    .MinTimeText("09:00").MaxTimeText("18:00").Increment(60)
 ```
 ```html
 <!-- Core-TagHelper -->
-<f:TimePicker ID="tp1" Label="预约时间" MinValue="09:00" MaxValue="18:00" Increment="60"></f:TimePicker>
+<f:TimePicker ID="tp1" Label="预约时间"
+    MinTimeText="09:00" MaxTimeText="18:00" Increment="60"></f:TimePicker>
 ```
 ```html
-<!-- FineUI.Java（Thymeleaf 方言）：范围属性是 min-time-text/max-time-text（不是 min-value/max-value）-->
-<f:time-picker id="tp1" label="预约时间" increment="30" min-time-text="8:30" max-time-text="20:30" enable-edit="false"></f:time-picker>
+<!-- FineUI.Java -->
+<f:time-picker id="tp1" label="预约时间" increment="60"
+    min-time-text="09:00" max-time-text="18:00"></f:time-picker>
 ```
 
 ```java
 // FineUI.Java：设置时只保留小时和分钟；读取时日期取服务器当天。
-tp1.setSelectedDate(java.time.LocalDateTime.of(2026, 10, 20, 9, 30));
+tp1.setSelectedDate(java.time.LocalDateTime.of(2026, 10, 20, 9, 0));
 java.time.LocalDateTime selectedTime = tp1.getSelectedDate();
 String timeFormat = tp1.getTimeFormatString(); // 固定为 "HH:mm"
 ```
 
-时间文本为 `"09:30"` 时可读出当天 09:30；`"9:30"` 或 `"24:00"` 格式不符时返回 `null`。清空时调用 `setSelectedDate(null)`。
+时间文本为 `"09:00"` 时可读出当天 09:00。`"9:00"` 或 `"24:00"` 格式不符时返回 `null`。清空时调用 `setSelectedDate(null)`。
 
 ## Label（只读文本标签）
 

@@ -85,7 +85,9 @@ F.ready(function () {
 
 粘贴时用制表符分列，换行分行，含分隔符的值用双引号包裹。短行缺列保留原值，显式空字段尝试清空。单格起点向右下展开，超过本页会截断并提示。已有矩形时，各方向能整除就重复填入，否则只写左上相交部分。只读或禁止编辑的格占位跳过；遇合并格、转换失败或校验错误，整批不写入。JS 列可设置 `clipboardText(value, context)` 和 `clipboardParser(text, context)`，`context` 含 `rowId/columnId/rowValue`。解析器返回 `undefined` 会拒绝整批，转换后的值仍须经过编辑器校验。
 
-一次实际修改只触发一次 `afteredit`。`undoCellPaste()`、`redoCellPaste()` 按批次撤销或重做剪切、粘贴和填充。单次及累计历史各限 10,000 格。操作只修改表格，数据库保存按[编辑数据](editing.md)单独处理，成功后再接受修改。测试时混入一个非法数值，确认前面的合法格也没有被提前保存。
+一次填充或粘贴实际改动多个单元格时，只触发一次 `afteredit`。例如同时粘贴两行的数量和单价，回调的 `params.rowId` 只代表最后改动的一格。遍历 `params.changes ?? [params]`，按 `columnId` 筛出数量和单价，用 `Set` 收集 `rowId` 后逐行读取最新值。同步回填金额时用 `F.noEvent` 包住 `updateCellValue` 调用，避免再次进入编辑回调。见[批量编辑后更新关联单元格](https://fineui.com/core/demo/#/GridClipboard/BatchEditUpdateCells)。
+
+`undoCellPaste()`、`redoCellPaste()` 按批次撤销或重做剪切、粘贴和填充。单次及累计历史各限 10,000 格。操作只修改表格，数据库保存按[编辑数据](editing.md)单独处理，成功后再接受修改。测试时混入一个非法数值，确认前面的合法格也没有被提前保存。
 
 ## 右键菜单和操作提示
 

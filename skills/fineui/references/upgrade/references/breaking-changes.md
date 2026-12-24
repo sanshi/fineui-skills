@@ -4,6 +4,12 @@
 
 > **完整逐条以官方在线发布历史为准**：https://fineui.com/versions/ （在其中搜索“不兼容”）。本清单是高影响项的精炼；升级跨越多个大版本时，把区间内每个版本的“不兼容”条目都过一遍。
 
+## v16.4.2
+
+- 树表格默认按需创建子行。读取本页数据改用 `forEachPageRow`，依赖隐藏元素的模板可按表设置 `RenderChildrenOnDemand="false"`。旧遍历回调在子层返回 `false` 也会停止整次遍历。
+- Java 检查样式和布局属性的空字符串判断，以及 `DropDownBox.userInput` 的 JavaBeans 写入。旧方法、替代写法和复测步骤见 [v16.4.2 升级指南](v16.4.2.md)。
+- Pro 的 `CheckBoxField` 已废弃，不推荐用于新代码。可交互旧列会阻止快速过滤，改用 `RenderCheckField` 前须确认提交时机。见[复选框列迁移专题](pro-checkbox-field.md)。
+
 ## v16.4.1
 
 - `TriggerBox` 仅有一个具名按钮且无原业务图标时，它会自动响应回车和已开启的失焦、输入区点击动作。只许点击时显式设 `IsDefault="false"`。单、双触发器的显式回车目标优先于默认操作。

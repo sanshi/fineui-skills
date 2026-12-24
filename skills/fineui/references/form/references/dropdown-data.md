@@ -2,6 +2,12 @@
 
 v16.3.0 起，本地候选可做邮箱补全、查询词提示和多选标签。**企业版 `DataUrl`** 适合按需取数、远程搜索、翻页或按 ID 回显。已有少量数据时优先用本地项。只想显示树或表格的弹出面板见 [DropDownBox](advanced-fields.md)。
 
+## 用自由输入替换现有选择
+
+v16.4.2 起，Core 的 `DropDownList` 和 `DropDownBox` 使用 `ReplaceSelectionWithUserInput("研发, 华东")`，Java 使用 `replaceSelectionWithUserInput("研发, 华东")`。控件需允许编辑，下拉列表还要关闭 `ForceSelection`。普通模式清除旧选中值，标签多选模式只创建一个「研发, 华东」标签。需要清空时用 `ClearSelection()` / `clearSelection()`。
+
+Java 用 `isUserInput()` 判断是否含手工输入的文字。重新加载候选项时，用户输入的文字和标签会保留。维护旧的 JavaBeans 写入逻辑时见[迁移检查](../../upgrade/references/v16.4.2.md)。
+
 ## 输入、选择和显示分别读取
 
 - `input(event, text)` 发生在用户键入、粘贴或删除时。`text` 是正在输入的内容，多选标签模式下也能读到当前查询词。`changeEventDelay` 默认 300 毫秒，不推迟 `input` 事件本身。

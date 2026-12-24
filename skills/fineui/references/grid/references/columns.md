@@ -174,7 +174,7 @@ F.RenderField().HeaderText("状态").DataField("Status").RendererFunction("rende
 
 ## 布尔展示列（只读复选框）
 
-展示布尔字段（如"是否在校"）用只读复选框列。**注意**：这是**数据列**，与"整行复选框多选"（`checkboxSelect` / `EnableCheckBoxSelect`，见 [selection.md](selection.md)）是两回事。
+`RenderCheckField` 默认可点击。只展示「是否在校」时，显式设置 `RenderAsStaticField="true"`。行选择框控制选中哪位学生，数据列保存这位学生是否在校。勾选后取值见[表格选择](selection.md)，维护旧版 WebForms 页面时另见 [Pro 复选框列迁移](../../upgrade/references/pro-checkbox-field.md)。
 
 ```javascript
 // F.js
@@ -182,7 +182,7 @@ F.RenderField().HeaderText("状态").DataField("Status").RendererFunction("rende
 ```
 ```aspx
 <%-- Pro（WebForms）--%>
-<f:RenderCheckField ColumnID="AtSchool" DataField="AtSchool" HeaderText="是否在校" EnableColumnEdit="false" />
+<f:RenderCheckField ColumnID="AtSchool" DataField="AtSchool" HeaderText="是否在校" RenderAsStaticField="true" />
 ```
 ```csharp
 // Core-MVC（Fluent API）

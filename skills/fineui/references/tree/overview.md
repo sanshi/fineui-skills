@@ -5,6 +5,8 @@
 - 展示层级数据（组织架构、地区、菜单、分类）
 - 复选框树 + 级联选中 + 读取选中节点
 - 节点点击/展开事件、异步懒加载子节点
+- v16.4.2 起，按名称筛选已加载的节点并显示上级路径，或在企业版中逐处查找已展开的节点，见[快速过滤与查找](../grid/references/quick-filter-find.md)
+- 遍历已加载的节点用 `tree.forEachNode((node, path) => …)`，包括折叠后代。回调返回 `false` 会停止整次遍历，旧方法的变化见[升级检查](../upgrade/references/v16.4.2.md)
 
 ## 开始前（Before You Start）
 

@@ -38,6 +38,12 @@ Java 对应的标签如下。
 - `isTriggerVisible(1)` 读取第一个业务按钮的实际显隐。内置 × 点击时触发 `cleariconclick`，不触发业务按钮的点击事件。下拉、日期和时间选择器使用各自的内置清空行为。
 - 需要实时字数或查询词时，从 v16.3.0 起可监听 `input(event, text)`。清空后另核对必填校验、空值及后台收到的数据。
 
+## 在按钮之间显示字数或计数
+
+从 v16.4.2 起，在 Core 输入框的 `Triggers` 中加入 `<f:Trigger Name="Count" Type="Label" Text="0 字" />` 即可显示纯文字。输入事件中调用 `this.getTrigger('Count').setText(Array.from(this.getValue() || '').length + ' 字')` 更新计数。该项只显示文字，不能作为默认点击操作。见[文本框多触发器示例](https://fineui.com/core/demo/#/Form/TextBoxTriggers)。
+
+Core 和 Java 可在回发时更换 `TriggerBox` 的 `TriggerIconUrl`。Java 的 `getTriggerIconType()` 返回内置图标枚举，`getConfiguredTriggerCls()` 返回自定义类名。`TwinTriggerBox` 两个按钮的内置图标和图片在创建时分别设置。
+
 ## v16.4.1 的默认触发操作
 
 只有一个具名按钮、没有原业务图标时，`TriggerBox` 自动选它作为默认操作。只有一个「新增」按钮但只允许点击时，在按钮上写 `IsDefault="false"`。Java 标签用 `is-default`，纯 JS 用 `isDefault`。多个具名按钮最多指定一个默认项。原业务图标与具名项并存时，显式 `true` 优先，否则沿用原操作。
