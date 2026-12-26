@@ -86,8 +86,8 @@ F.create({
 
 ## 2. 默认选中行
 
-所有栈都用稳定行 ID 初始化选择（下面假定第 5、10 行的 `Id` 分别为 `105`、`110`）。
-Pro/Core 的 `SelectedRowIndex` / `SelectedRowIndexArray` 已废弃；Java 已直接删除同名 getter/setter 与 `selected-row-index-array` 模板属性。行索引会随分页、排序和行移动变化，不用于新代码。**注意各模式初始化位置不同**。
+预选指定记录时用稳定行 ID 初始化选择（下面假定第 5、10 行的 `Id` 分别为 `105`、`110`）。
+Pro/Core 的 `SelectedRowIndex` / `SelectedRowIndexArray` 已废弃；Java 已直接删除同名 getter/setter 与 `selected-row-index-array` 模板属性。行索引会随分页、排序和行移动变化，不能代替业务 ID。**注意各模式初始化位置不同**。
 
 ```javascript
 // F.js —— 数据加载后按行 ID 选中
@@ -237,6 +237,19 @@ rows.forEach(function (item) { console.log(item.id, item.values.Name); });
 ---
 
 ## 4. 编程设置选中行（服务端主动选中）
+
+### 按当前位置选行
+
+先核对项目依赖。v16.4.2 及更早的版本没有以下服务端方法。已提供这些方法的版本中，刷新后只要求选中当前页第一行时，无需额外查询行 ID。
+
+- Core RazorForms 和 Pro 在 `Grid1.DataBind();` 后调用 `Grid1.SelectRowAt(0);`。
+- Core MVC 和 Razor Pages 在回发中先用 `var grid = UIHelper.Grid("Grid1");` 取得帮助类，调用 `grid.DataSource(rows, Grid1_fields);` 后再调用 `grid.SelectRowAt(0);`。
+- Java 在 `Grid1.dataBind();` 后调用 `Grid1.selectRowAt(0);`。
+- 纯 JS 在加载数据后调用 `grid.selectRow(0);`。使用远程数据源时等到 `dataload`。
+
+开启多选时，一次调用 `SelectRowsAt(0, 2)`、`selectRowsAt(0, 2)` 或 JS 的 `grid.selectRows([0, 2])` 选中第一行和第三行。服务端方法只登记动作，浏览器收到响应后才替换行选择，空表不会选中任何行。要读取业务 ID，请设置稳定的 ID 字段，在下一次回发中读取选择。
+
+### 按 ID 选中指定记录
 
 ```csharp
 // Pro / RazorForms

@@ -73,7 +73,7 @@ v16.1.1 另新增 Core RazorForms / Java 的普通表格回发修改能力。Cor
 
 - **回车查询**。`NextFocusControl="btnSearch"` 现在只移动焦点。需要执行查询时改为 `NextClickControl="btnSearch"`，Java 用 `next-click-control="btnSearch"`，F.js 用 `enterClickControl: 'btnSearch'`。已有键盘监听时检查按一次回车只发一次查询。
 - **列定位**。Pro 省略 `ColumnID` 时优先使用 `DataField`。依赖旧自动列名或同一字段展示两次的表格应显式命名。将分组、隐藏和可见列一起查重，检查保存的列顺序、过滤条件及脚本能否按新 ID 找到原列。Java 严格检查重复，Core、Pro 及 F.js 可按需开启 `GridStrictColumnIDValidation` 或 `gridStrictColumnIdValidation`。
-- **行定位**。Core、Pro 将 `SelectedRowIndex`、`SelectedRowIndexArray` 逐步迁至 `SelectedRowID`、`SelectedRowIDArray`。先配置唯一且稳定的 `DataIDField`，读取数据键用 `GetSelectedDataKeys()`。排序后选中同一笔订单，确认后台仍收到同一主键。行事件的 `RowIndex` 仍可用于定位当次操作。
+- **行定位**。Core、Pro 将 `SelectedRowIndex`、`SelectedRowIndexArray` 逐步迁至 `SelectedRowID`、`SelectedRowIDArray`。先配置唯一且稳定的 `DataIDField`，读取数据键用 `GetSelectedDataKeys()`。排序后选中同一笔订单，确认后台仍收到同一主键。只要求刷新后选中第一行时，先核对依赖版本是否支持 [按当前位置选行](../../grid/references/selection.md#按当前位置选行)。旧属性的读写都保持过时。行事件的 `RowIndex` 仍可用于定位当次操作。
 - **程序改值**。`updateCellValue` 只有启用单元格编辑才触发 `afteredit`。普通表格改用 `datachange`，点击普通业务复选框也不会产生编辑修改记录，需要保存时显式提交。相同值重复写入不触发这两个事件，`forceUpdate` 不能用来静默处理或清除修改。分别测试改值一次、再次写入同值、保存后重查。
 - **旧事件**。Core 和 Pro 的 `TreeNode.OnClientClick` 迁到 `ClickHandler`，`OnClientBlur`、`OnClientTriggerClick` 等改为对应事件的具名 Listener。其它控件保留的旧点击回调仍须按下列顺序核对。
 
