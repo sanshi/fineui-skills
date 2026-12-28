@@ -8,7 +8,9 @@
 
 ## 编译时自动生成（推荐）
 
-新项目推荐在编译时生成设计时字段。C# 编译器运行 FineUI.Core 的 Roslyn 源生成器，生成的代码直接参与编译。老项目可以继续用 BAT 在页面旁生成 `*.cshtml.designer.cs`。先按下列步骤判断当前项目采用的方式。
+新项目推荐在编译时生成设计时字段。C# 编译器运行 FineUI.Core 的 Roslyn 源生成器，生成的字段声明与后台代码一起编译。**生成的 C# 源代码默认只存在于编译器的内存中，不会在磁盘上生成设计时文件。** 在 Visual Studio 的「依赖项 → 分析器」中能查看 `.designer.g.cs`，不代表磁盘上有这个文件。
+
+老项目可以继续用 BAT 在页面旁生成 `*.cshtml.designer.cs`。先按下列步骤判断当前项目采用的方式。
 
 1. 检查应用的 `EnableRazorForms`、页面模型和基类上的 `[NoRazorForms]`，确认页面模式。在启用编译时自动生成的项目中，模型直接声明或从基类继承该特性时，使用原生请求流程，并跳过字段生成。即使有固定 ID 也无需为此添加 `partial`。不能根据 `.designer.cs` 是否存在来区分 RazorForms 和原生 Razor Pages。
 2. 核对实际引用的 FineUI.Core 版本和来源。框架默认关闭 `FineUIRazorFormsGenerateDesigner`，新版官方 RazorForms 的 Examples、EmptyProject、QuickStart 和两套 AppBox 已在项目中显式开启。不要假定所有版本都包含生成器。
@@ -20,7 +22,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 
 | 项目情况 | 应该怎么做 |
 | --- | --- |
-| 开关为 `true` 且已加载配套构建文件 | 修改 `.cshtml` 和 `.cshtml.cs` 后执行 `dotnet build`。不要再运行 BAT 或手写同名字段。 |
+| 开关为 `true` 且已加载配套构建文件 | 新增控件后，保存 `.cshtml` 并编译一次 Web 项目，才能在后台代码中看到新增的控件字段。可在项目目录执行 `dotnet build`，无需运行 BAT 或手写同名字段。 |
 | 关闭或未设置，已有 `*.cshtml.designer.cs` 或生成脚本 | 先按原流程检查并更新设计文件。仅在用户明确要求迁移时切换。 |
 | 开关为 `true`，同时有旧文件参与编译 | 先找出重复声明的页面模型，核对手写成员、`Compile` 项及旧的构建任务。不要按扩展名批量删除。 |
 | 没有工具或字段来源不明 | 先核对页面是否真的有可生成字段、项目是否引入共享配置、当前包是否支持源生成器。不要创建空设计文件。 |
@@ -48,7 +50,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
         Condition="'$(FineUIRazorFormsGenerateDesigner)' == 'true'" />
 ```
 
-无需打开 Visual Studio 或启动 Node.js 监听。`RazorCompileOnBuild=false` 仍可生成字段，发布时另行检查视图是否已编译或可在运行时编译。默认不会把生成的 C# 文件写回 `Pages`。
+无需打开 Visual Studio 或启动 Node.js 监听。`RazorCompileOnBuild=false` 仍可生成字段，发布时另行检查视图是否已编译或可在运行时编译。
 
 ## 老项目使用 BAT 生成设计时文件
 
@@ -66,6 +68,7 @@ dotnet msbuild MyApp.csproj -getProperty:FineUIRazorFormsGenerateDesigner
 
 ## 常见问题
 
+- 已启用编译时自动生成，刚在页面中添加 `ID="Grid1"`，后台却没有代码提示时，先确认保存页面后是否编译过当前 Web 项目。不要承诺保存后立即刷新提示，也不要因为找不到磁盘上的设计时文件就改用 BAT。
 - 需要生成字段的 RazorForms 页面先核对固定 ID 和页面模型。模型应为顶层、非泛型的 `partial class`，确认页面声明了与模型一致的 `@model`。动态 ID、无 ID 和后台动态创建的控件不会自动生成字段。
 - 对于原生页面，先检查模型和基类上的 `[NoRazorForms]`。迁移时如果旧代码依赖该页的设计时字段，请先保留旧文件，核对副本编译错误和字段差异。不要为恢复字段而移除特性，否则会改变页面的请求处理流程。
 - 按诊断定位。`FUIRF001` 检查模型能否合并，`FUIRF002` 检查同 ID 不同类型，`FUIRF003` 检查旧文件或同名成员，`FUIRF004` 提醒核对 `@model`，`FUIRF005` 检查多个页面共用模型。

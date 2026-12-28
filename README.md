@@ -104,7 +104,7 @@ npx skills update
 | [自定义主题](skills/fineui/references/custom-theme/overview.md) | 自定义主题：配色设计、配置生成、三栈接入、运行截图验证和主题包交付 |
 | [版本升级](skills/fineui/references/upgrade/overview.md) | 覆盖 v10 至 v16.4.2，按版本和模式提供搜索词、替代代码与回归步骤 |
 
-在 Core RazorForms 项目中，如果后台找不到控件字段，或准备从 BAT 切换到编译时生成，见[设计时字段的自动生成](skills/fineui/references/foundation/references/razorforms-fields.md)。新项目优先使用支持源生成器的版本。升级已有项目时，先检查字段来源，保留原有生成方式，按需迁移。
+Core RazorForms 新项目推荐使用源生成器。启用后，新增控件并保存 `.cshtml`，还需要编译一次 Web 项目，才能在后台代码中看到新增的控件字段。生成的源代码默认只存在于内存中，不会在磁盘上生成设计时文件。老项目可以继续使用 BAT，按需迁移，详见[设计时字段的自动生成](skills/fineui/references/foundation/references/razorforms-fields.md)。
 
 Core RazorForms 保留本页 OnPost、Parameter 和 UIHelper 即时更新的条件见 [v16.1.1 旧事件兼容](skills/fineui/references/foundation/references/razorforms-compatibility.md)。
 
