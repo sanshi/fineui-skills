@@ -3,7 +3,7 @@ name: fineui
 description: 帮助开发者在 F.js、FineUI.Pro、FineUI.Core 和 FineUI.Java 项目中选择正确开发模式、查找官方用法并实现页面、控件、主题或升级。涉及 FineUI 的页面、表格行遍历、树表格按需渲染、快速过滤、文字查找、Pro 复选框列迁移、RazorForms 设计时字段、源生成器、设计时文件迁移、表格选区、Excel 导出、表单、布局、树、窗口、按钮、主题、脚本依赖及版本迁移时使用。
 metadata:
   author: FineUI
-  version: "16.4.3"
+  version: "16.4.5"
 ---
 
 # FineUI 开发
