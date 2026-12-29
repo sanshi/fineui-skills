@@ -91,6 +91,8 @@ F.ready(function () {
 
 ## 右键菜单和操作提示
 
+v16.4.3 起，企业版编辑器的右键菜单与整格菜单分开。可编辑的文字选区支持剪切、复制、粘贴和全选，评分等控件仅提供完成和取消。右击另一格时先校验当前编辑，失败则保留输入。菜单打开时按一次 Esc 只收起菜单，再按才取消编辑。
+
 `ShowCellContextMenu`（`showCellContextMenu`）默认开启，有可用命令才显示。仅启用行选择也可通过 `CellContextMenuItemsFunction`（`cellContextMenuItems`）增加业务项。使用 `context.rowId`、`context.columnId` 定位**右击的格**，保留内置项时复制 `context.defaultItems` 再追加。已有 `beforerowcontextmenu` 返回 `false` 时优先接管。
 
 `CellActionMessageRendererFunction`（`cellActionMessageRenderer`）可读取 `operation`、`reason`、`severity`、`text`，定位错误看 `rowId/columnId`，超界提示看 `writtenCellCount/clippedCellCount`。返回字符串显示自定义普通文字，`undefined` 保留默认提示，`false` 表示页面接管提示。

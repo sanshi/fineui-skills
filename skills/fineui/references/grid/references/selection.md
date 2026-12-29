@@ -240,7 +240,7 @@ rows.forEach(function (item) { console.log(item.id, item.values.Name); });
 
 ### 按当前位置选行
 
-先核对项目依赖。v16.4.2 及更早的版本没有以下服务端方法。已提供这些方法的版本中，刷新后只要求选中当前页第一行时，无需额外查询行 ID。
+从 v16.4.3 起，刷新后按当前位置选行无需查询行 ID。v16.4.2 及更早版本仍可在浏览器加载数据后按位置选行。
 
 - Core RazorForms 和 Pro 在 `Grid1.DataBind();` 后调用 `Grid1.SelectRowAt(0);`。
 - Core MVC 和 Razor Pages 在回发中先用 `var grid = UIHelper.Grid("Grid1");` 取得帮助类，调用 `grid.DataSource(rows, Grid1_fields);` 后再调用 `grid.SelectRowAt(0);`。

@@ -35,7 +35,7 @@ Core 三种模式与 Java 的 FineUI 首屏和 UI 回发均使用 JSON。官方 
 
 ## 前置要求
 
-开发参考和升级指南覆盖至 **FineUI v16.4.2**。新项目可直接采用各分类的示例。维护旧项目时，请先核对项目依赖和同版示例，再根据[升级指南](skills/fineui/references/upgrade/overview.md)判断哪些写法需要调整。
+开发参考和升级指南覆盖至 **FineUI v16.4.3**。新项目可直接采用各分类的示例。维护旧项目时，请先核对项目依赖和同版示例，再根据[升级指南](skills/fineui/references/upgrade/overview.md)判断哪些写法需要调整。
 
 ## 安装技能
 
@@ -79,10 +79,11 @@ npx skills update
 - [升级到 v16.4.0](skills/fineui/references/upgrade/references/v16.4.md) 说明如何更新全量脚本和语言包、为动态控件加载分包、保留行勾选、配置单元格选择，以及读取本次点击的列。
 - [从 v16.4.0 升级到 v16.4.1](skills/fineui/references/upgrade/references/v16.4.1.md) 检查回车是否误触发新增或表单提交、消息框类别和行命令参数的兼容性，以及事件映射与操作权限。
 - [从 v16.4.1 升级到 v16.4.2](skills/fineui/references/upgrade/references/v16.4.2.md) 检查树表格折叠后遗漏的数据、遍历提前结束、Java 空字符串和属性绑定。新增功能参见[表格与树的快速过滤和查找](skills/fineui/references/grid/references/quick-filter-find.md)。
+- [从 v16.4.2 升级到 v16.4.3](skills/fineui/references/upgrade/references/v16.4.3.md) 检查合计空值、渲染编码、纯操作列、重复 ID、键盘导航和 AppBox 旧库升级。
 - [FineUI.Pro 复选框列迁移专题](skills/fineui/references/upgrade/references/pro-checkbox-field.md) 说明如何把已废弃的 `CheckBoxField`（不推荐用于新代码）替换为 `RenderCheckField`，并保留只读展示、批量保存或每次勾选立即回发的行为。
 - [触发器清空图标迁移](skills/fineui/references/upgrade/references/triggerbox-clear.md) 对照 `TriggerBoxClearIcon` 和 `TwinTriggerBoxClearIcon`，处理重复的 ×、取消搜索和一次点击多次查询。
 
-例如可以要求助手“检查这个 FineUI.Pro v16.4.1 项目升级到 v16.4.2 的影响，按文件列出需要调整的页面。重点核对折叠后能否统计所有子行，以及取消勾选后保存的值是否为 false。”
+例如可以要求助手“检查这个 FineUI.Core v16.4.2 项目升级到 v16.4.3 的影响。按文件列出可能改变平均值的列和重复编码的卡片，给出修改方法和复测数据。”
 
 ## 技能分类
 
@@ -102,7 +103,7 @@ npx skills update
 | [按钮](skills/fineui/references/button/overview.md) | 按钮：语义色、图标、徽标、点击事件、确认按钮、LinkButton、ButtonGroup 和下拉菜单 |
 | [主题设置](skills/fineui/references/theming/overview.md) | 主题设置：全局默认、PageManager 覆盖和运行时切换 |
 | [自定义主题](skills/fineui/references/custom-theme/overview.md) | 自定义主题：配色设计、配置生成、三栈接入、运行截图验证和主题包交付 |
-| [版本升级](skills/fineui/references/upgrade/overview.md) | 覆盖 v10 至 v16.4.2，按版本和模式提供搜索词、替代代码与回归步骤 |
+| [版本升级](skills/fineui/references/upgrade/overview.md) | 覆盖 v10 至 v16.4.3，按版本和模式提供搜索词、替代代码与回归步骤 |
 
 Core RazorForms 新项目推荐使用源生成器。启用后，新增控件并保存 `.cshtml`，还需要编译一次 Web 项目，才能在后台代码中看到新增的控件字段。生成的源代码默认只存在于内存中，不会在磁盘上生成设计时文件。老项目可以继续使用 BAT，按需迁移，详见[设计时字段的自动生成](skills/fineui/references/foundation/references/razorforms-fields.md)。
 

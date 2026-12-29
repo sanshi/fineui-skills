@@ -2,6 +2,20 @@
 
 启用可编辑表格、配置列编辑器、读取编辑后的数据。**读取数据的 API 各栈差异很大，是本文重点。**
 
+## 在普通表格中新增记录
+
+普通表格用 `addNewRecord` 和 `addNewRecords`，不用于树表格。传入对象的键为列 ID。第二个参数省略或为 `false` 时加到开头，`true` 时加到末尾。数字表示数据数组从零开始的位置。
+
+```js
+// Grid1 已有至少一行，数量列 Quantity 配置了编辑器。第一条调用把电机放在第二行并开始编辑数量。
+const grid = F.ui.Grid1;
+grid.addNewRecord({ Name: '电机', Quantity: 1 }, 1, 'Quantity');
+```
+
+批量新增时可单独调用 `grid.addNewRecords([{ Name: '电机', Quantity: 2 }, { Name: '底座', Quantity: 1 }], true)`。两行按数组顺序追加，只触发一次 `datachange`。单条调用返回新行 ID，批量调用不返回 ID。
+
+v16.4.3 用绿色竖线标记新增行，已有行的修改格显示琥珀色角标。新增行再次编辑仍只显示竖线。业务后台确认写入成功后再接受修改。[指定位置新增行](https://fineui.com/js/demo/#/grideditor/grideditor_add_at_index.html) · [批量新增行](https://fineui.com/js/demo/#/grideditor/grideditor_add_rows.html)
+
 ## 开启编辑 + 列编辑器
 
 三步：① Grid 上开单元格编辑（`cellEditing` / `AllowCellEditing`）+ 点击次数；② 列上开 `editable` / 放 `<Editor>`；③ 编辑器控件（TextBox / DropDownList / NumberBox / DatePicker …）。

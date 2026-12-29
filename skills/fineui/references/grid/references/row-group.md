@@ -98,6 +98,8 @@ function onGrid1RowDataBound(rowData) {
 
 ## 4. 分组合计（组内小计）
 
+v16.4.3 起每组只用有效数值计算平均值。第一组是 10 和空白，第二组是 20 和 0，两组均值均为 10。分组记录数仍包含空白所在的行。详见[合计规则](summary.md)。
+
 开 `RowGroupSummary`，在每个要合计的列上设 `RowGroupSummaryType`（`Sum`/`Avg`/`Count`/`Max`/`Min`）；标签文本列设 `RowGroupSummaryText`。
 
 ```javascript

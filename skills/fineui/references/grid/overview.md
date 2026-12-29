@@ -19,6 +19,10 @@
 >
 > **FineUI.Java 是 Core-RazorForms 的「孪生栈」**：同样「标签式有状态服务端组件 + `Page_Load`/`isPostBack()` + 控件字段 + `xxx_Click`/事件处理器」，后台 API 与状态恢复存在差异——标签/属性全 **kebab-case**（`<f:grid>`/`<f:render-field data-field=…>`），页面类用 Java Bean setter/getter（`Grid1.setDataSource(...); Grid1.dataBind();`），处理器**返回 `void`**（纯 JSON 增量回发，无需 `UIHelper.Result()`）。四栈共享 F.js 控件 API、渲染函数和监听器；请求接线仍按产品与开发模式适配。Core RazorForms 的控件交互必须由本页的后台事件处理，不能让原生 MVC/RazorPages UI 接口替换本页表格结构。详见 `基础`。
 
+## 核对数据和显示
+
+Core 和 Java 从 v16.4.3 起会检查 `DataIDField` 指定的行 ID。同一张树表格的不同分支也不能重复。同一物料可出现多次时，用明细 ID 标识行，另存物料 ID。已有项目先查[合计、渲染编码和命令列的兼容变化](../upgrade/references/v16.4.3.md)。
+
 ## 判断版次
 
 服务端项目先核对版次。普通编辑、锁列、行扩展、延迟渲染可使用社区版；网址数据源、表头过滤、本页查找、行列移动、行分组、大数据和 v16.4.0 框选等功能需企业版。纯 JS 按交付包核对。基本选择和编辑不必引入剪贴板功能，具体模块见[客户端资源](../foundation/references/client-resources.md)。
@@ -179,7 +183,7 @@ public class Grid extends FineUIPageBase {
 |------|--------|
 | [references/dynamic-configuration.md](references/dynamic-configuration.md) | v16.1.1 Core RazorForms / Java 回发修改表格、列集合、排序与分页；数据绑定条件及复杂控件边界 |
 | [references/header.md](references/header.md) | 表头选项（隐藏/菜单/提示/列自定义属性）、**多表头**、动态创建列 |
-| [references/row-features.md](references/row-features.md) | 行扩展列、弹窗列、行命令按钮、行单击/双击/选中事件、行/单元格样式、行高行密度 |
+| [references/row-features.md](references/row-features.md) | 行扩展列、弹窗列、悬停命令、下拉菜单、按行配置、行单击/双击/选中事件、行/单元格样式、行高行密度 |
 | [references/advanced.md](references/advanced.md) | 列锁定、列/行拖拽排序、单元格合并、大数据表格 |
 
 ## 概念 → 各写法属性名对照（Key Options at a Glance）
@@ -223,7 +227,7 @@ public class Grid extends FineUIPageBase {
    - **Java（同 RazorForms 范式）**：页面类 `Page_Load`（`!isPostBack()`）里 `Grid1.setDataSource(list); Grid1.dataBind();`，`<f:grid>` 标签**不写** `data-source`；控件字段**手动在类里声明**（`com.fineui.java.core.controls.Grid Grid1;`，字段名 = 标签 `id`）；事件/命令处理器**返回 `void`**（如 `public void Grid1_PageIndexChanged(Object sender, GridPageEventArgs e)`）。
 6. **RazorForms vs RazorPages（同为 TagHelper，但后台模型不同）**：RazorForms 的控件字段合并到 `partial` 页面模型。编译时生成字段的项目无需维护磁盘上的设计文件，详见[设计时字段的自动生成](../foundation/references/razorforms-fields.md)。后台继承项目现有的 RazorForms 页面基类（官方示例为 `PageBase`，它继承 FineUI.Core 的 `FineUIPageBase`），首屏与控件回发都执行 `Page_Init`，控件绑定后用 `Page_Load`/`IsPostBack`，事件写 `OnClick="方法名"`；同步控件事件返回 `void`，按钮点击示例为 `protected void 方法名(object sender, EventArgs e)`，分页、排序、行命令等则使用各自的专用 `EventArgs`，新页面优先采用这套写法；Core v16.1.1 也支持本页旧 OnPost 返回 UIHelper.Result()，详见 [旧事件兼容](../foundation/references/razorforms-compatibility.md)。原生 RazorPages 使用 `OnGet`/`OnPostXxx` 和 `OnClick="@Url.Handler(\"方法名\")"`，`OnPostXxx` 返回 `IActionResult` 和 `UIHelper.Result()`；**Java 两件套（`.html` + `.java`，无 designer）、`Page_Init`/`Page_Load`/`isPostBack()`、`on-click="方法名"`、`@FineUIPage("area/page")` 定路由。**
 7. **新代码只使用三栈共有列**：普通列用 `RenderField`，布尔展示列用 `RenderCheckField`，另有 `RowNumberField`、`GroupField` 及 `RenderField.Commands`。不要根据 FineUI.Pro 的历史示例生成仅 Pro 存在的服务端渲染列。
-8. **按 ID 识别业务行**：预选指定记录或读取选中记录时先设置 `DataIDField` / `data-id-field`，再使用 `SelectedRowID` / `SelectedRowIDArray` / `getSelectedRowIDArray()`。Pro/Core 的 `SelectedRowIndex` / `SelectedRowIndexArray` 已废弃，只用于识别和迁移旧代码。刷新后只需选中首行时，核对项目版本是否提供 `SelectRowAt(0)`，Java 使用 `selectRowAt(0)`。Java 已直接删除同名 getter/setter 与模板属性。读取选中行数据时，Pro / Core-RazorForms 调 `Grid1.GetSelectedDataKeys()`，Java 调 `Grid1.getSelectedDataKeys()`；必须让 `DataKeyNames` / `_DataKeyNames` / `data-key-names` 包含行 ID 字段。数据库分页跨页选择或敏感业务只取稳定行 ID，再查询数据库。详见 [references/selection.md](references/selection.md)。
+8. **按 ID 识别业务行**：预选指定记录或读取选中记录时先设置 `DataIDField` / `data-id-field`，再使用 `SelectedRowID` / `SelectedRowIDArray` / `getSelectedRowIDArray()`。Pro/Core 的 `SelectedRowIndex` / `SelectedRowIndexArray` 已废弃，只用于识别和迁移旧代码。刷新后只需选中首行时，v16.4.3 起使用 `SelectRowAt(0)`，Java 使用 `selectRowAt(0)`。Java 已直接删除同名 getter/setter 与模板属性。读取选中行数据时，Pro / Core-RazorForms 调 `Grid1.GetSelectedDataKeys()`，Java 调 `Grid1.getSelectedDataKeys()`；必须让 `DataKeyNames` / `_DataKeyNames` / `data-key-names` 包含行 ID 字段。数据库分页跨页选择或敏感业务只取稳定行 ID，再查询数据库。详见 [references/selection.md](references/selection.md)。
 9. **三个"分组/层级"概念别混**：**多表头**（列的分组，`GroupField`，[header.md](references/header.md)）≠ **行分组**（数据行按字段分组，`EnableRowGroup`，[row-group.md](references/row-group.md)）≠ **树表格**（行父子层级，`EnableTree`，[tree-grid.md](references/tree-grid.md)）。用户说"分组"时先确认是哪一种。
 10. **F.js 嵌套配置 vs .NET 拍平属性**：多个高级功能 F.js 把选项收进一个对象（`tree:{...}`/`rowGroup:{...}`/`rowExpander:{...}`/`filter:{...}`），而 Pro/Core 拍平成一堆独立属性（`EnableTree`/`TreeColumn`/...）。转写时注意这种结构差异。
 11. **表格事件参数**。Pro、Core RazorForms 和 Java 的行命令都用 `GridCommandEventArgs`（Core 需 v16.4.1 或更高版本），翻页用 `GridPageEventArgs`，排序用 `GridSortEventArgs`。Core RazorForms 和 Java 的行单击、双击及选择事件使用 `GridRowEventArgs`，行数据绑定使用 `GridRowDataBoundEventArgs`。Pro 在这些事件上的差异见[行事件示例](references/row-features.md)。

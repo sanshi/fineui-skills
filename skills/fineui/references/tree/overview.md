@@ -10,6 +10,8 @@
 
 ## 开始前（Before You Start）
 
+从 v16.4.3 起，Core 和 Java 在首次输出和重新加载时检查整棵树的 `NodeID`，包括下拉框里的树。节点文字可以相同，跨分支的编号须唯一。同一人分属两个部门时，用任职记录 ID 标识节点，另存人员 ID。
+
 1. **哪种写法？** F.js / Pro / Core-MVC / Core-RazorForms / Core-RazorPages / Java（判定见 `基础`）。
 2. **节点从哪来？** 静态写死 / 后台代码构建（C# `Tree.Nodes.Add(new TreeNode{...})` 或 ViewBag；Java `Tree1.addNode(node)` + `node.addChild(child)`）/ 异步懒加载。
 3. **要不要复选框？** `checkbox`(F.js) / `EnableCheckBox`(C#) / `enable-check-box`(Java) + 级联 `CascadeCheck` / `cascade-check`。

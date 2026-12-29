@@ -1,6 +1,6 @@
 # FineUI 版本升级
 
-本指南覆盖 v10 至 v16.4.2 的主要迁移。先确定项目的源版本、目标版本、部署栈、开发模式及版次，再按顺序检查源版本之后、目标版本及以前的各次变更。官网文档对应当前版本，维护历史项目时以同版包、示例和[发布历史](https://fineui.com/versions/)为准。
+本指南覆盖 v10 至 v16.4.3 的主要迁移。先确定项目的源版本、目标版本、部署栈、开发模式及版次，再按顺序检查源版本之后、目标版本及以前的各次变更。官网文档对应当前版本，维护历史项目时以同版包、示例和[发布历史](https://fineui.com/versions/)为准。
 
 ## 选择升级路径
 
@@ -14,10 +14,12 @@
 | v16.4.0 | [脚本改名、分包、行选择和格选择](references/v16.4.md)，另见[单、双触发器的清空图标迁移](references/triggerbox-clear.md) |
 | v16.4.1 | [默认触发操作、消息类别和后台事件](references/v16.4.1.md)，包括 AppBox 通知方法的签名变化 |
 | v16.4.2 | [树表格、遍历回调与 Java 属性](references/v16.4.2.md)，另见 [Pro 复选框列迁移专题](references/pro-checkbox-field.md) |
+| v16.4.3 | [合计、渲染编码、行命令、重复 ID 和工具导航](references/v16.4.3.md)，升级 AppBox 另查旧库脚本 |
 
-**升级到 v16.4.2 时如何选读**
+**升级到 v16.4.3 时如何选读**
 
-- 从 v16.4.1 升级，直接检查 [v16.4.2](references/v16.4.2.md)。Pro 项目搜到 `CheckBoxField` 时，先按[迁移专题](references/pro-checkbox-field.md)判断是否需要调整提交方式。旧列仍可使用，不推荐用于新代码。
+- 从 v16.4.2 升级，直接检查 [v16.4.3](references/v16.4.3.md)。从更早版本升级，按以下顺序检查到 v16.4.2，最后核对 v16.4.3。
+- 从 v16.4.1 升级，先检查 [v16.4.2](references/v16.4.2.md)。Pro 项目搜到 `CheckBoxField` 时，先按[迁移专题](references/pro-checkbox-field.md)判断是否需要调整提交方式。旧列仍可使用，不推荐用于新代码。
 - 从 v16.4.0 升级，依次检查 [v16.4.1](references/v16.4.1.md) 和 [v16.4.2](references/v16.4.2.md)。从更早版本升级，先按以下路径核对到 v16.4.0，再检查这两个补丁版本。
 - 搜索框或触发器输入框开启了自动清空时，先区分仅清空文字和清空后还要取消搜索两种情况。按 [TriggerBoxClearIcon 与 TwinTriggerBoxClearIcon](references/triggerbox-clear.md) 核对旧图标、事件和回发次数。
 - 从 v16.3.1 升级，直接看 [v16.4.0 升级指南](references/v16.4.md)。使用 v16.3.0 的项目还要检查 [Excel 导出列迁移](references/v16.3.md)。

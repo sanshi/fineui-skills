@@ -9,7 +9,7 @@
 | 行扩展列 | Grid `rowExpander: { field, renderer }` | 本技能不提供 Pro 专属旧列写法 | `RenderField` + `RenderAsRowExpander="true"` + `RendererFunction` | `<f:render-field render-as-row-expander="true" renderer-function="fn">` |
 | 展开全部扩展列 | `grid.expandRowExpanders()` | `ExpandAllRowExpanders="true"` | 同 Pro 属性 | `expand-all-row-expanders="true"` |
 | 弹窗列 | 列 `renderer` + `F.ui.Window1.show(...)` | `RenderField.Commands` | `RendererFunction` + `F.ui.Window1.show`；Core RazorForms 使用 `<f:Command WindowID=...>` | `<f:command window-id="Window1" window-iframe-url-format-string=…>`（同 RazorForms） |
-| 行命令列 | 列 `renderer` 返 `<a class>` | `RenderField.Commands` | `RendererFunction`；Core RazorForms 使用 `<f:Command CommandName>` | `<f:commands><f:command command-name=…>` |
+| 行命令列 | 列 `commands` | `RenderField.Commands` | MVC 用 `.Commands(...)`，标签用 `<f:Command CommandName>` | `<f:commands><f:command command-name=…>` |
 | 行单击/双击/选中事件 | listener `rowclick`/`rowdblclick`/`rowselect` | `EnableRowClickEvent`+`OnRowClick` 等 | 客户端 listener + 回发；Core RazorForms 使用服务端事件 `OnRowClick` | `on-row-click` / `on-row-double-click` 服务端事件 |
 | 整行样式 | `rowRenderer` / `rowDataBound` | 服务端 `OnRowDataBound` → `e.RowCssClass` | 客户端 `RowRendererFunction` / `RowDataBoundFunction` | 客户端 `row-renderer-function` / `row-data-bound-function`；服务端 `on-row-data-bound` |
 | 固定行高 / 行高行数 | `fixedRowHeight` / `rowHeightLines` | `FixedRowHeight` / `RowHeightLines` | `.FixedRowHeight()` / `.RowHeightLines()` | `fixed-row-height` / `row-height-lines` |
@@ -23,7 +23,9 @@
 rowExpander: {
     field: 'Desc',
     renderer: function (value, params) {
-        return '<p>姓名：' + params.rowValue['Name'] + '</p><p>简介：' + value + '</p>';
+        const name = F.htmlEncode(params.rowData.values.Name ?? '');
+        const description = F.htmlEncode(value ?? '');
+        return '<p>姓名：' + name + '</p><p>简介：' + description + '</p>';
     }
 }
 // 展开/收起全部：grid.expandRowExpanders() / grid.collapseRowExpanders()
@@ -137,6 +139,46 @@ public void Grid1_RowDoubleClick(Object sender, GridRowEventArgs e) {
 ---
 
 ## 3. 行内命令按钮（RowCommand）
+
+### 在正文旁放置操作
+
+从 v16.4.3 起，普通表格和树表格都能在 `RenderField` 上设置 `CommandDisplayType`。默认 `Default` 常显。`Hover` 只在当前格悬停、聚焦或菜单打开时显示，触屏仍可点。Java 标签写 `command-display-type="Hover"`，JS 写 `commandDisplayType: 'hover'`。声明字段或列渲染函数时正文保留，命令居右。纯操作列请省去这两项设置。
+
+以下为 Core RazorForms 中已有表格的列。点加号只展开菜单，选「添加备注」才触发 `rowcommand`，可按行 ID 和命令名处理。
+
+```html
+<f:RenderField ColumnID="Name" DataField="Name" HeaderText="品名"
+    Width="260" CommandDisplayType="Hover">
+    <Commands>
+        <f:Command IconFont="Plus" ToolTip="添加">
+            <Menu>
+                <f:Command CommandName="addRemark" Text="添加备注" />
+                <f:Command CommandName="markReview" Text="添加复核标记" />
+            </Menu>
+        </f:Command>
+    </Commands>
+</f:RenderField>
+```
+
+服务端用 `GridCommand.Menu` 的 `Items`，Java 标签在 `<f:command>` 内用 `<f:menu>` 包含子命令，JS 用 `menu.items`。可以嵌套。同列的可执行命令名必须唯一，菜单入口不再声明业务动作。[试用悬停菜单](https://fineui.com/core/demo/#/Grid/RowCommandHoverMenu)
+
+### 按行禁用或隐藏
+
+为顶层编辑命令指定 `ConfiguratorFunction="configureEdit"`，Java 写 `configurator-function="configureEdit"`，JS 写 `configurator: configureEdit`。例如表格已有列 ID `EntranceYear`，以下写法只禁用 2008 年入学记录的编辑按钮。
+
+```js
+function configureEdit(params) {
+    if (Number(params.rowData.values.EntranceYear) === 2008) {
+        return { disabled: true, tooltip: '此行不允许编辑' };
+    }
+}
+```
+
+同步返回普通对象，未返回的属性沿用声明。`hidden: true` 隐藏入口。不能借此恢复已禁用或隐藏的命令，也不能替换业务命令、参数、确认信息和事件。菜单入口可配置，子项沿用静态声明。后台仍须校验权限。
+
+需要改链接结构时再用命令的 `RendererFunction`。配置函数先执行，渲染函数收到默认链接 HTML。用 `F.createElementFromHtml(html)` 从可信内容取首个根元素，无元素时返回 `null`。业务文字用 `textContent` 写入，临时节点的事件不会随 HTML 保留。[按行禁用示例](https://fineui.com/core/demo/#/Grid/RowCommandDisableConfig)
+
+### 处理命令事件
 
 Pro、Core RazorForms 和 Java 的行命令参数统一写作 `GridCommandEventArgs`。Core 从 v16.4.1 起提供该类型，已有签名仍可使用。维护 v16.4.0 或更早的 Core 项目时请保留原签名。新旧类型的继承关系和精确类型判断见 [v16.4.1 升级指南](../../upgrade/references/v16.4.1.md)。
 
@@ -307,8 +349,16 @@ public void Grid1_RowClick(Object sender, GridRowEventArgs e) {
 
 ```javascript
 // F.js / Core（RowRendererFunction / RowDataBoundFunction 指向的 JS）
-rowRenderer:  function (params)  { if (params.rowData.values['EntranceYear'] === 2008) params.rowCls = 'color1'; }
-rowDataBound: function (rowData) { if (rowData.values['EntranceYear'] === 2008) rowData.cls = 'color1'; }
+rowRenderer: function (params) {
+    if (params.rowData.values.EntranceYear === 2008) {
+        params.rowCls = 'color1';
+    }
+},
+rowDataBound: function (rowData) {
+    if (rowData.values.EntranceYear === 2008) {
+        rowData.cls = 'color1';
+    }
+}
 ```
 ```csharp
 // Pro —— 服务端 OnRowDataBound，GridRowEventArgs

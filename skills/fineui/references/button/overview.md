@@ -11,6 +11,8 @@
 
 ## 开始前（Before You Start）
 
+v16.4.3 起，按钮底色表示悬停，焦点圈提示键盘目标。菜单打开后用上下方向键选择，左右方向键进出子菜单，Enter 或空格执行。按 Esc 逐层退出，Tab 和 Shift+Tab 收起菜单并离开。弹窗内已有菜单时，避免在全局按键事件里再关闭一次窗体。
+
 1. **哪种写法？** F.js / Pro / Core-MVC / Core-RazorForms / Core-RazorPages / Java（Spring Boot）（判定见 `基础`）。
 2. **点击要不要回发服务端？** 服务端事件用 `OnClick` / `on-click`；纯客户端用页面具名函数 + `ClickHandler` / `click-handler`。
 

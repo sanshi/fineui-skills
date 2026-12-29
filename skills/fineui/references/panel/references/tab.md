@@ -4,6 +4,10 @@
 
 > **Java（Thymeleaf 方言）**：`<f:tab-strip tab-position= active-tab-index= enable-tab-close-menu= show-border= height= is-fluid=>`，选项卡集合放 `<f:tabs>`，每个 `<f:tab title= title-raw-html= body-padding= layout= enable-iframe= iframe-url= content=>`，内容放 `<f:items>`。自定义属性用 `<f:attributes>`/`<f:attribute key= value=>`。
 
+## 用键盘切换标签
+
+从 v16.4.3 起，Tab 进入标签栏时停在当前标签。方向键循环切换可用的标签，跳过隐藏或禁用项。Home、End 定位第一个或最后一个可用标签。Delete 仅关闭允许关闭的标签，沿用鼠标关闭的校验与事件，按住不连续删除。标题栏的独立工具仍可分别聚焦。
+
 ## 标题排序与滚轮浏览
 
 自 v16.2.0 起，默认允许滚轮浏览标题栏；创建时用 `EnableTabWheelScroll=false`（JS `tabWheelScroll: false`）关闭。创建时开启 `EnableTabMove=true`（JS `tabMoving: true`）可拖动标题排序，Java 为 `enable-tab-move`、`enable-tab-wheel-scroll` 和对应 setter。两项都是创建开关，不能靠回发赋值重配已有实例。

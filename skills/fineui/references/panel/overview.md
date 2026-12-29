@@ -11,6 +11,8 @@
 
 ## 开始前（Before You Start）
 
+从 v16.4.3 起，标题栏工具 `Tool.TabIndex` 默认是 `0`，普通工具和可按下工具都参与 Tab 导航。页面已有相同操作时，可给重复入口设 `TabIndex="-1"`（Java 为 `tab-index="-1"`，JS 为 `tabIndex: -1`）。跳过键盘停靠仍可点击，禁止操作请禁用工具。
+
 1. **哪种写法？** F.js / Pro / Core-MVC / Core-RazorForms / Core-RazorPages / Java（判定见 `基础`）。
 2. **要哪种容器？** Panel（通用）/ TabStrip（分页）/ Accordion（折叠面板组）。
 

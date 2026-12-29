@@ -1,6 +1,6 @@
 # Grid 合计行（Summary Row）
 
-表格底部（或顶部）的汇总行：某列求和/平均，或自定义渲染。分**客户端合计**（前端按已加载行算）与**服务端合计**（C# 算好数字塞进去）；分**当前页合计**与**全部合计**。
+合计行可放在表格底部或顶部。浏览器按已加载的数据计算，后台可提供当前页或全部记录的合计。
 
 > 这里是"整表页脚合计"。**分组内的小计**是另一套 `RowGroup*` 属性，见 [row-group.md](row-group.md)。
 
@@ -24,7 +24,7 @@
 
 ## 1. 客户端合计（前端按已加载行算）
 
-开 `EnableSummary`，在数值列上设 `SummaryType`（`Sum`/`Avg`），**不提供任何合计数据**，前端自动按当前行计算。
+启用 `EnableSummary`，给列指定 `SummaryType`，不传后台合计数据。支持 `Sum`、`Min`、`Max`、`Count`、`Avg`，JS 使用小写名称。
 
 ```javascript
 // F.js
@@ -60,11 +60,11 @@ F.RenderField().HeaderText("学费").DataField("Fee").FieldType(FieldType.Float)
 </f:grid>
 ```
 
-> 声明式 `SummaryType` 示例中只见 `Sum` / `Avg`。**`min`/`max`/`count` 没有声明式列类型**，要用它们得在自定义 `summaryRenderer` 里调 `grid.calcSummaryValue('Fee','min'|'max'|'avg','N2')`（见 §3）。
+从 v16.4.3 起，10、空、20、0 的记录数是 4，平均值是 10。空白、布尔值、`"12件"` 和 `"1,200"` 跳过，完整数字字符串可参与计算。全空时合计为 0，最小值、最大值、平均值留空。需要按所有行分摊时显式补零或自定义计算。[查看空值示例](https://fineui.com/core/demo/#/Grid/SummaryEmptyValues)
 
 ---
 
-## 2. 服务端合计（C# 算好塞进去）
+## 2. 服务端合计
 
 服务端计算好每列的合计值，赋给 `SummaryData`（单行 `JObject`）或 `SummaryDataArray`（多行 `JArray`）。
 
@@ -117,7 +117,9 @@ public void Grid1_PageIndexChanged(Object sender, GridPageEventArgs e) {
 
 ## 3. 多行合计 + 自定义渲染
 
-`SummaryRowCount="3"` 出 3 行合计；每列用 `SummaryRendererFunction` 指向 JS 函数，签名 `(summaryRowIndex, cellValue, params)`，值用 `grid.calcSummaryValue(field, 'min'|'max'|'avg'|'sum', 格式)` 算。
+多行合计可设置 `SummaryRowCount="3"`，通过 `SummaryRendererFunction` 分行返回结果。回调接收 `(summaryRowIndex, cellValue, params)`。调用 `calcSummaryValue` 时传列 ID、合计类型和可选的格式。
+
+从 v16.4.3 起，改写后的返回值按 HTML 输出。拼接业务文字时先编码，例如 `return '合计：' + F.htmlEncode(cellValue ?? '')`。无回调、未返回值或返回原值时按列的 `EncodeText` 处理。
 
 ```javascript
 // F.js —— 3 行分别显示 最小/最大/平均
@@ -126,8 +128,12 @@ public void Grid1_PageIndexChanged(Object sender, GridPageEventArgs e) {
 
 function xuefeiSummaryRenderer(summaryRowIndex) {
     var grid1 = this;
-    if (summaryRowIndex == 0) return grid1.calcSummaryValue('Xuefei', 'min');
-    if (summaryRowIndex == 1) return grid1.calcSummaryValue('Xuefei', 'max');
+    if (summaryRowIndex === 0) {
+        return grid1.calcSummaryValue('Xuefei', 'min');
+    }
+    if (summaryRowIndex === 1) {
+        return grid1.calcSummaryValue('Xuefei', 'max');
+    }
     return grid1.calcSummaryValue('Xuefei', 'avg', 'N2');
 }
 ```
@@ -160,7 +166,7 @@ Grid1.setSummaryDataArray(array);
 ## 关键约束
 
 1. **客户端 vs 服务端**：设了列 `SummaryType` 且不给合计数据 = 客户端算；给 `SummaryData`/`SummaryDataArray`（Java `setSummaryData(Map)`/`setSummaryDataArray(List<Map>)`）= 服务端算。**Java 合计数据是 `Map`/`List<Map>`，不是 JObject/JArray。**
-2. **声明式只有 Sum/Avg**：`min`/`max`/`count` 走 `summaryRenderer` + `calcSummaryValue`。
+2. **保留零值**。用 `value ?? ''` 显示结果。用 `value || ''` 会把 0 也变成空白。
 3. **当前页合计要在翻页处理器重算** `SummaryData`；全部合计算一次即可。
 4. **浮动位置** `SummaryPosition`：`Top`/`Bottom` 浮动固定，`Flow` 随行滚动。
 5. **整表合计 ≠ 分组小计**：分组内小计是 `RowGroupSummary*`（[row-group.md](row-group.md)）。

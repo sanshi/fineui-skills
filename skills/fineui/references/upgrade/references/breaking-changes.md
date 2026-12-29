@@ -4,6 +4,13 @@
 
 > **完整逐条以官方在线发布历史为准**：https://fineui.com/versions/ （在其中搜索“不兼容”）。本清单是高影响项的精炼；升级跨越多个大版本时，把区间内每个版本的“不兼容”条目都过一遍。
 
+## v16.4.3
+
+- 表格的客户端平均值忽略空白，零仍参与。列同时设置字段或列渲染函数和命令时会显示正文。
+- 行和卡片里的 `params.renderer` 返回 HTML，判断和计算取原值。表尾合计回调改写内容时，请给拼入的业务文字编码。
+- Core 和 Java 检查同一控件内重复的树节点和行 ID。标题栏工具默认参与 Tab 导航。
+- AppBox 升级旧库前需备份并停机。脚本路径、各端搜索词和复测数据见 [v16.4.3 升级指南](v16.4.3.md)。
+
 ## v16.4.2
 
 - 树表格收起后默认移除子行元素。统计本页记录改用 `forEachPageRow`，模板输入值按行 ID 保存并恢复。仍依赖原有元素的页面参见[旧模板如何临时保留子行](v16.4.2.md#旧模板如何临时保留子行)。
@@ -94,7 +101,7 @@ v16.1.1 另新增 Core RazorForms / Java 的普通表格回发修改能力。Cor
 - **[Core] 最低运行环境提高到 .NET 8**；NuGet 对 `Microsoft.AspNetCore.Mvc.NewtonsoftJson` 仅要求 8.0.31 或更高版本，不设上限。仍在 .NET 6/7 的项目必须先升级；较高版本的宿主应显式引用与自身 ASP.NET Core 主版本一致的适配包。
 - **[Pro] 开启 `EnableFStateValidation` 的项目必须显式配置非 `AutoGenerate` 的 `<machineKey validationKey="...">`**；Web 农场节点使用同一密钥。
 - **[Pro] 单元格编辑改为 `GetModifiedData()`**；`GetModifiedDict` / `GetDeletedList` / `GetNewAddedList` 已废弃。重绑前读取原始 JSON，按每条记录的 `id` 和 `status` 区分 `modified`、`newadded`、`deleted`。例如把金额从 100 清空得到 `""`，应按字段可空性转换成数据库空值或提示必填，避免直接转成数字或误存为零。
-- **[Core] 从 v16.0.0 起，`AddFineUI` 自动登记 `JArray`/`JObject` 模型绑定器，并在启用 RazorForms 时登记页面过滤器**。升级时检索 `Startup.cs`、`Program.cs` 及宿主的 MVC 配置扩展，删除框架过滤器 `RazorFormsFilter`（旧名 `WebFormsFilter`）的手工登记和多余的 `JsonModelBinderProvider` 登记。保留 `AddFineUI`、宿主的 MVC/Razor Pages 注册及 `.AddNewtonsoftJson()`。例如 v16.1.1 中保留 `options.Filters.Add<RazorFormsFilter>()` 或 `AddService<RazorFormsFilter>()` 会使同一次回发重复恢复状态并返回 400。详见[启动配置迁移](v16.1.md#core-razorforms-startup)。
+- **[Core] 从 v16.0.0 起，`AddFineUI` 自动登记 `JArray`/`JObject` 模型绑定器，并在启用 RazorForms 时登记页面过滤器**。升级时检索 `Startup.cs`、`Program.cs` 及宿主的 MVC 配置扩展，删除框架过滤器 `RazorFormsFilter`（旧名 `WebFormsFilter`）的手工登记和多余的 `JsonModelBinderProvider` 登记。保留 `AddFineUI`、宿主的 MVC/Razor Pages 注册。原有的 `.AddNewtonsoftJson()` 可保留，是否需要取决于 [MVC 接口的 JSON 处理](v16.4.3.md)。例如 v16.1.1 中保留 `options.Filters.Add<RazorFormsFilter>()` 或 `AddService<RazorFormsFilter>()` 会使同一次回发重复恢复状态并返回 400。详见[启动配置迁移](v16.1.md#core-razorforms-startup)。
 - **[Core-RazorForms] 事件方法按完整名称兼容调用并等待 `Task`**。标签省略 `Async` 仍是推荐写法，保留异步优先，后台可切换 `void` 同步方法或 `async Task` 异步方法；显式写 `SaveAsync` 时不再优先找 `SaveAsyncAsync`，依赖旧行为的页面应明确填写实际需要调用的完整方法名。普通控件事件方法缺失会报错，`async void`、空任务及未支持返回类型须改为有效的 `void` 或 `Task`。
 - **[Core-RazorForms，旧版本迁移记录；v16.1.1 已恢复本页 Parameter 兼容] 点击时给后台带额外数据曾建议不再用 `OnClickParameter1..N`**，推荐改为自定义回发（`ClickHandler` + `F.customEvent`）；需要落进 `[BindProperty]` 命名表单字段时用 `F.doPostBack({ eventName, params })`。MVC 与 RazorPages 不受影响，继续使用 `OnClickParameter`。
 - **[Core] 配置项 `ExcludedURLs`（不使用 FineUI 中间件的网址列表）已废弃**，不再需要配置；已有配置继续生效，无需修改。

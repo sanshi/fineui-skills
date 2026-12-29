@@ -8,13 +8,13 @@ metadata:
 
 # FineUI 开发
 
-参考资料覆盖至 FineUI v16.4.2。先识别项目使用的产品版本、部署栈与开发模式，再读取对应分类。只打开解决当前任务所需的参考文件，避免把所有控件资料一次放入上下文。
+参考资料覆盖至 FineUI v16.4.3。先识别项目使用的产品版本、部署栈与开发模式，再读取对应分类。只打开解决当前任务所需的参考文件，避免把所有控件资料一次放入上下文。
 
 ## 判定版本和模式
 
 1. 从项目的包、依赖声明或运行资源确认**准确版本**；缺少证据时询问用户或说明版本未确定。技能版本以本文件顶部的 `metadata.version` 为准，官网在线文档只提供当前版本。项目版本不一致时，不把当前文档中的 API 当作旧版已验证事实；优先查看项目依赖的源码、已有代码和同版示例。
 2. `.aspx` 与 `<f:Xxx runat="server">` 属于 Pro；`F.create(...)` 属于 F.js；Core 的 `Html.F()` 和 `<f:Xxx>` 都需结合全局配置、页面类及请求判断模式，不能仅凭流式声明或 OnPost 推断未启用 RazorForms；Spring Boot、Thymeleaf 的 `<f:xxx>` 属于 Java。混合项目按当前页面判断。说明开发模式时使用 Core RazorForms 全称，避免用缩写增加理解成本。
-3. 升级或兼容性审查先读[版本升级](references/upgrade/overview.md)，按源版本和目标版本选择跨过的章节。从 v16.4.1 升级时，先读 [v16.4.2 迁移检查](references/upgrade/references/v16.4.2.md)，核对折叠子行、遍历回调和 Java 属性绑定。从 v16.4.0 升级时，先读 [v16.4.1 迁移检查](references/upgrade/references/v16.4.1.md)，排查回车误操作、消息框重载及重复执行的后台事件。跨过 v16.4.0 时，先核对行选择、单元格选择、脚本文件名和动态控件依赖。涉及 `AutoShowClearIcon`、两个 × 或清空后未取消搜索时，按[单、双触发器迁移步骤](references/upgrade/references/triggerbox-clear.md)检查。跨过 v16.3.1 时还要检查 Excel 导出列接口。其它开发任务先读 [基础与模式](references/foundation/overview.md)，再选择下面一个或少数几个分类。跨模式复制代码前核对标签、事件和后台生命周期。
+3. 升级或兼容性审查先读[版本升级](references/upgrade/overview.md)，按源版本和目标版本选择跨过的章节。从 v16.4.2 升级时，检查 [v16.4.3 的合计、编码、重复 ID 和 AppBox 脚本](references/upgrade/references/v16.4.3.md)。从 v16.4.1 升级时，先读 [v16.4.2 迁移检查](references/upgrade/references/v16.4.2.md)，核对折叠子行、遍历回调和 Java 属性绑定。从 v16.4.0 升级时，先读 [v16.4.1 迁移检查](references/upgrade/references/v16.4.1.md)，排查回车误操作、消息框重载及重复执行的后台事件。跨过 v16.4.0 时，先核对行选择、单元格选择、脚本文件名和动态控件依赖。涉及 `AutoShowClearIcon`、两个 × 或清空后未取消搜索时，按[单、双触发器迁移步骤](references/upgrade/references/triggerbox-clear.md)检查。跨过 v16.3.1 时还要检查 Excel 导出列接口。其它开发任务先读 [基础与模式](references/foundation/overview.md)，再选择下面一个或少数几个分类。跨模式复制代码前核对标签、事件和后台生命周期。
 
 ## 按任务选择参考资料
 
@@ -29,6 +29,7 @@ metadata:
 | 表单、字段、校验、日历 | [表单](references/form/overview.md) |
 | 清空行、列表或节点选择，区分清数据、重置与取消树勾选 | [统一清空选择](references/form/references/clear-selection.md) |
 | 表格与树的快速过滤、本页查找、节点查找、浮动查找条 | [过滤与查找](references/grid/references/quick-filter-find.md) |
+| 合计平均值改变、卡片重复编码、操作列出现正文、工具的 Tab 顺序 | [v16.4.3 迁移检查](references/upgrade/references/v16.4.3.md) |
 | 树表格折叠后少行、`getRowEls` 迁移、遍历返回 `false` | [v16.4.2 迁移检查](references/upgrade/references/v16.4.2.md) |
 | Pro 旧复选框列 `CheckBoxField` 的读写、回发与迁移（不推荐用于新代码） | [复选框列迁移专题](references/upgrade/references/pro-checkbox-field.md) |
 | 表格、列、选择、分页、编辑与数据加载，回发修改表格属性 | [表格](references/grid/overview.md) |
@@ -43,7 +44,7 @@ metadata:
 | 窗口、Alert、Confirm、Notify | [窗口](references/window/overview.md) |
 | 内置主题切换 | [主题设置](references/theming/overview.md) |
 | 自定义主题的设计、生成和验证 | [自定义主题](references/custom-theme/overview.md) |
-| 升级审查、迁移与回归（v10 至 v16.4.2） | [版本升级](references/upgrade/overview.md) |
+| 升级审查、迁移与回归（v10 至 v16.4.3） | [版本升级](references/upgrade/overview.md) |
 
 ## 在线资料的读取顺序
 

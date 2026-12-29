@@ -126,6 +126,8 @@ F.RenderField().HeaderText("工资").DataField("Salary")
 
 ## 自定义渲染
 
+v16.4.3 起，行和卡片渲染函数里的 `params.renderer('Name')` 返回可以直接插入元素内容的 HTML 字符串。不要再套 `F.htmlEncode`。判断是否在校用 `params.rowData.values.AtSchool`，避免把显示字符串 `"false"` 当成真值。详见[渲染与编码迁移](../../upgrade/references/v16.4.3.md)。
+
 需要返回自定义 HTML（如链接、彩色标签）时：**F.js 直接写 `renderer` 内联函数**；**C# 三模式用 `RendererFunction` 指向页面内的 JS 函数名**（函数签名同 F.js 的 `renderer`）。
 
 ### F.js（内联函数）
@@ -135,7 +137,7 @@ F.RenderField().HeaderText("工资").DataField("Salary")
     text: '状态', field: 'Status', width: 100,
     renderer: function (value, params) {
         var color = value === '在职' ? 'green' : 'gray';
-        return '<span style="color:' + color + '">' + value + '</span>';
+        return '<span style="color:' + color + '">' + F.htmlEncode(value ?? '') + '</span>';
     }
 }
 ```
@@ -163,7 +165,7 @@ F.RenderField().HeaderText("状态").DataField("Status").RendererFunction("rende
 <script>
     function renderStatus(value, params) {
         var color = value === '在职' ? 'green' : 'gray';
-        return '<span style="color:' + color + '">' + value + '</span>';
+        return '<span style="color:' + color + '">' + F.htmlEncode(value ?? '') + '</span>';
     }
 </script>
 ```
@@ -243,7 +245,7 @@ F.RenderField().HeaderText("姓名").DataField("Name").EnableLock(true).Locked(t
 | `hidden` | boolean | 隐藏（仍加载） | `Hidden` |
 | `editable` / `editor` | boolean / Field | 单元格编辑 | 见 [editing.md](editing.md) |
 | `columnType` | renderfield/rownumberfield/checkboxfield/rowexpanderfield | 列类型 | 对应列标签 |
-| `summaryType` / `summaryRenderer` | sum/avg / fn | 合计行 | 见 [summary.md](summary.md) |
+| `summaryType` / `summaryRenderer` | sum、min、max、count、avg / fn | 合计行 | 见 [summary.md](summary.md) |
 | `sortable` / `sorter` | boolean / fn | 排序 | 见 [sorting.md](sorting.md) |
 | `filter` | boolean / object | 表头过滤 | 见 [filter.md](filter.md) |
 
